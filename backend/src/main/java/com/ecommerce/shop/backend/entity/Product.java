@@ -5,13 +5,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -53,6 +53,10 @@ public class Product {
     @JoinColumn(name="category_id", nullable=false)
     @JsonIgnore
     private Category category; // nhieu san pham thuoc 1 danh muc
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name="variant_options",columnDefinition="jsonb")
+    private String variants; 
      
 
     @ManyToOne(fetch=FetchType.LAZY)
@@ -60,27 +64,21 @@ public class Product {
     @JsonIgnore
     private Shop shop; // nhieu san pham thuoc 1 cua hang
 
-    
-    @ElementCollection
-    @CollectionTable(name = "product_images", joinColumns = @JoinColumn(name = "product_id"))
-    @Column(name = "image_url", length = 500)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name="image", columnDefinition = "jsonb")
     private List<String> image;
   
     
     @Column(name="create_at")
     private LocalDateTime createAt;
     
+    @UpdateTimestamp
     @Column(name="update_at")
     private LocalDateTime updateAt;
 
     @PrePersist
     protected void onCreate(){
         createAt = LocalDateTime.now();
-    }
-
-    @UpdateTimestamp
-    protected void onUpdate(){
-        updateAt = LocalDateTime.now();
     }
 
 }

@@ -1,7 +1,10 @@
 package com.ecommerce.shop.backend.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.oauth2.client.userinfo.*;
+import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
@@ -30,7 +33,6 @@ public class Oauth2UserService extends DefaultOAuth2UserService {
                 newUser.setFullname(name);
                 newUser.setPhone(phone);
                 newUser.setAvatar(avatar);
-                newUser.setAddress(address);
                 newUser.setProvider("google");
         return userRepository.save(newUser);
             });

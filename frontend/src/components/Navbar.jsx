@@ -1,23 +1,39 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import  {API_BASE_URL} from '../services/api';
+import { API_BASE_URL } from '../services/api';
 
-const Navbar = ({ user, setUser }) => {
+const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  
-  const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('isLoggedIn') === 'true');
 
   const navigate = useNavigate();
 
-  const clearAuth = () => {
+  const clearAuth = async () => {
+    try {
+      // Call logout endpoint nếu có
+      await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+    } catch (error) {
+      console.error('Logout API error:', error);
+    }
+
+    // Clear local state
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('user');
     localStorage.removeItem('token');
-    setIsLoggedIn(false);
+    setIsLoggedIn?.(false);
     setUser(null);
   };
 
   useEffect(() => {
+    // Nếu đã có user trong localStorage, không cần gọi API
+    if (isLoggedIn && user) {
+      console.log('User already logged in:', user);
+      return;
+    }
+
+    // Chỉ gọi /auth/me nếu chưa có user
     const checkUserStatus = async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/auth/me`, {
@@ -25,12 +41,12 @@ const Navbar = ({ user, setUser }) => {
           headers: {
             'Content-Type': 'application/json',
           },
-          credentials: 'include' // Gửi cookie/session Google OAuth2
+          credentials: 'include'
         });
-        
+
         if (response.ok) {
           const userData = await response.json();
-          setIsLoggedIn(true);
+          setIsLoggedIn?.(true);
           setUser(userData);
           localStorage.setItem('isLoggedIn', 'true');
           localStorage.setItem('user', JSON.stringify(userData));
@@ -43,15 +59,16 @@ const Navbar = ({ user, setUser }) => {
         clearAuth();
       }
     };
-    
+
     checkUserStatus();
-  }, [setUser]); 
+  }, [isLoggedIn, user, setUser, setIsLoggedIn]);
 
 
   const handleLogout = () => {
     clearAuth();
     setUserMenuOpen(false);
-    navigate('/');
+    navigate('/login', { replace: true });
+    window.location.reload(); // Force reload để reset state
   };
 
   return (
@@ -73,9 +90,9 @@ const Navbar = ({ user, setUser }) => {
 
         {/* Search Bar */}
         <div className="hidden xl:flex flex-1 max-w-md">
-          <input 
-            type="text" 
-            placeholder="Search for the latest gadgets..." 
+          <input
+            type="text"
+            placeholder="Search for the latest gadgets..."
             className="w-full bg-gray-100 rounded-full px-5 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-300"
           />
         </div>
@@ -89,17 +106,17 @@ const Navbar = ({ user, setUser }) => {
           <button className="text-gray-600 hover:text-red-500 transition text-xl">
             🔔
           </button>
-          
+
           {/* Conditional: Login/Register or User Menu */}
           {!isLoggedIn ? (
             <div className="flex items-center gap-2">
-              <Link 
+              <Link
                 to="/login"
                 className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-red-500 transition"
               >
                 Login
               </Link>
-              <Link 
+              <Link
                 to="/register"
                 className="px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-full hover:bg-red-600 transition"
               >
@@ -108,27 +125,27 @@ const Navbar = ({ user, setUser }) => {
             </div>
           ) : (
             <div className="relative">
-              <button 
+              <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className="w-8 h-8 bg-gradient-to-br from-red-400 to-red-500 rounded-full flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-red-500 transition text-lg"
                 title={user?.email}
               >
                 👤
               </button>
-              
+
               {/* Dropdown Menu */}
               {userMenuOpen && (
                 <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden z-50">
                   {/* User Info */}
                   <div className="px-4 py-3 bg-red-50 border-b border-gray-200">
-                    {/* 3. ĐÃ FIX: Đổi fullname thành name */}
-                    <p className="font-semibold text-gray-900">{user?.name || 'User'}</p>
+                    {/* 3. ĐÃ FIX: Đổi fullname thành fullname */}
+                    <p className="font-semibold text-gray-900">{user?.fullname || user?.name || 'User'}</p>
                     <p className="text-gray-600 text-sm">{user?.email}</p>
                   </div>
-                  
+
                   {/* Menu Items */}
-                  <Link 
-                    to="/profile"
+                  <Link
+                    to={`/profile/${user?.id || user?.userId || 'default'}`}
                     onClick={() => setUserMenuOpen(false)}
                     className="block px-4 py-3 text-gray-700 hover:bg-red-50 hover:text-red-500 transition font-medium text-sm border-b border-gray-100"
                   >

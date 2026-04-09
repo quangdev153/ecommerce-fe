@@ -8,11 +8,14 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.ecommerce.shop.backend.constants.AddressLabel;
 import com.ecommerce.shop.backend.constants.RoleName;
+import com.ecommerce.shop.backend.entity.Address;
 import com.ecommerce.shop.backend.entity.Category;
 import com.ecommerce.shop.backend.entity.Product;
 import com.ecommerce.shop.backend.entity.Shop;
 import com.ecommerce.shop.backend.entity.User;
+import com.ecommerce.shop.backend.repository.Address.AddressRepository;
 import com.ecommerce.shop.backend.repository.Category.CategoryRepository;
 import com.ecommerce.shop.backend.repository.Product.ProductRepository;
 import com.ecommerce.shop.backend.repository.Shop.ShopRepository;
@@ -30,6 +33,7 @@ public class DataSeeder implements CommandLineRunner{
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AddressRepository addressRepository;
 
     @Override
     public void run (String... args) throws Exception{
@@ -41,7 +45,6 @@ public class DataSeeder implements CommandLineRunner{
             .email("john.doe@example.com")
             .passwordHash(passwordEncoder.encode("12345"))
             .phone("123-456-7890")
-            .address("123 Main St")
             .avatar("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=880&auto=format&fit=crop")
             .role(RoleName.ADMIN)
             .createAt(LocalDateTime.now())
@@ -54,7 +57,6 @@ public class DataSeeder implements CommandLineRunner{
             .email("jane.smith@example.com")
             .passwordHash(passwordEncoder.encode("12345"))
             .phone("098-765-4321")
-            .address("456 Oak Ave")
             .avatar("https://example.com/avatar2.jpg")
             .role(RoleName.CUSTOMER)
             .provider("Local")
@@ -62,6 +64,20 @@ public class DataSeeder implements CommandLineRunner{
             .updateAt(LocalDateTime.now())
             .build();
             userRepository.save(user2);
+
+            // Tạo address
+                Address addr1 = Address.builder()
+                .user(user1)
+                .fullname("John Doe")
+                .phone("123-456-7890")
+                .street("123 Main St")
+                .city("New York")
+                .state("NY")
+                .postalCode("10001")
+                .addressLabel(AddressLabel.HOME)
+                .isDefault(true)
+                .build();
+            addressRepository.save(addr1);
 
             Shop shop1=Shop.builder()
             .name("John's Tech Store")

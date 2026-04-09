@@ -7,6 +7,7 @@ import Footer from '../../components/Footer';
 const ShopPage = () => {
 
   const [shop, setShop] = useState(null);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('All Products');
   const [sortBy, setSortBy] = useState('Relevance');
@@ -40,6 +41,26 @@ const ShopPage = () => {
         }
     };
     fetchCategories(shopId);
+  }, [shopId]);
+
+  // Fetch products by shopId
+  useEffect(() => {
+    const fetchProducts = async () => {
+        try {
+            setLoading(true);
+            const response = await api.get(`shops/${shopId}/products`);
+            setProducts(response.data);
+            console.log('Products loaded:', response.data);
+        } catch (error) {
+            console.error('Error fetching products:', error);
+            setProducts([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+    if (shopId) {
+        fetchProducts();
+    }
   }, [shopId]);
 
   return (
@@ -158,7 +179,7 @@ const ShopPage = () => {
           {/* Tool bar (Sorting) */}
           <div className="flex flex-col sm:flex-row items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6">
             <p className="text-sm text-gray-500 mb-4 sm:mb-0">
-              Showing <span className="font-bold text-gray-900">{shop?.products?.length || 0}</span> results
+              Showing <span className="font-bold text-gray-900">{products?.length || 0}</span> results
             </p>
             <div className="flex items-center gap-3 text-sm">
               <span className="text-gray-500">Sort by:</span>
@@ -183,12 +204,13 @@ const ShopPage = () => {
             <div className="flex justify-center items-center h-64">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
             </div>
-          ) : shop?.products?.length === 0 ? (
+          ) : products?.length === 0 ? (
             <div className="text-center py-20 font-bold text-gray-400">Không có sản phẩm nào.</div>
           ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {shop?.products?.map((product) => (
-              <div key={product.id} className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-50 flex flex-col h-full relative group cursor-pointer">
+            {products?.map((product) => (
+              <Link key={product.id} to={`/products/${product.id}`} className="text-inherit no-underline">
+              <div className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-50 flex flex-col h-full relative group cursor-pointer">
                 
                 {/* Heart Button */}
                 <button className="absolute top-6 right-6 z-10 w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm text-gray-400 hover:text-red-500 transition-colors">
@@ -238,6 +260,7 @@ const ShopPage = () => {
                   </div>
                 </div>
               </div>
+              </Link>
             ))}
           </div>
           )}

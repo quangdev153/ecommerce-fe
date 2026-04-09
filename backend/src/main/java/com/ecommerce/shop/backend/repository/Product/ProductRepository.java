@@ -23,5 +23,7 @@ public interface  ProductRepository extends JpaRepository<Product, UUID> {
 
     @Query("SELECT new com.ecommerce.shop.backend.dto.response.CategoryResponse(c.id, c.categoryName, COUNT(p.id)) FROM Product p Join p.category c GROUP BY c.id, c.categoryName")
     List<CategoryResponse> countCategoriesByShopId(@PathVariable UUID shopId);
+
+    List<Product> findByShopId(UUID shopId);
     
 }

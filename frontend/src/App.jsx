@@ -9,6 +9,11 @@ import RegisterPage from './pages/RegisterPage';
 import ProductList from './pages/Product/ProductList';
 import ProductDetail from './pages/Product/ProductDetail';
 import ShopPage from './pages/Shop/ShopPage';
+import ProfileUser from './pages/Profile/ProfileUser';
+import EditProfileUser from './pages/Profile/EditProfileUser';
+import AddressProfile from './pages/Profile/AddressProfile';
+import AddressesCreate from './pages/Profile/AddressCreate';
+import CartItem from './pages/Cart/CartItem';
 
 function App() {
   // Initialize state from localStorage
@@ -41,6 +46,11 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/shop/:shopId" element={<ShopPage />} />
+            <Route path="/profile/:userId" element={<ProfileUser />} />
+            <Route path="/profile/edit/:userId" element={<EditProfileUser />} />
+            <Route path="/profile/addresses/:userId" element={<AddressProfile />} />
+            <Route path="/address/create/:userId" element={<AddressesCreate />} />
+            <Route path="/cart/:userId" element={<CartItem />} />
           </Routes>
         </main>
 
