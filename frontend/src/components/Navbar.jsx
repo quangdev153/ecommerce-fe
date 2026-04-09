@@ -67,7 +67,7 @@ const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
   const handleLogout = () => {
     clearAuth();
     setUserMenuOpen(false);
-    navigate('/login', { replace: true });
+    navigate('/', { replace: true });
     window.location.reload(); // Force reload để reset state
   };
 

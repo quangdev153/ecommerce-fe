@@ -23,44 +23,43 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table (name="orders")
+@Table(name = "orders")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class Order {
     @Id
-    @GeneratedValue(strategy=GenerationType.UUID)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="user_id", nullable=false)
-    private User user; //moi order thuoc ve 1 user
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user; // moi order thuoc ve 1 user
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="shop_id", nullable=false)
-    private Shop shop; //moi order thuoc ve 1 shop
+    @JoinColumn(name = "shop_id", nullable = false)
+    private Shop shop; // moi order thuoc ve 1 shop
 
     @Column(nullable = false)
     private Double totalAmount;
 
-    @Column(nullable=false, length=255)
+    @Column(nullable = false, length = 255)
     private String addressShip;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length=20)
+    @Column(name = "status", nullable = false, length = 20)
     private OrderStatus status;
 
-    @Column(length=255)
+    @Column(length = 255)
     private String notes;
 
-    @Column(name="create_at")
+    @Column(name = "create_at")
     private LocalDate createAt;
 
     @PrePersist
-    protected void onCreate(){
+    protected void onCreate() {
         createAt = LocalDate.now();
     }
-
 
 }

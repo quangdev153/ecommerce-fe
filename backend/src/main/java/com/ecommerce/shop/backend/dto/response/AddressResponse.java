@@ -5,17 +5,14 @@ import java.util.UUID;
 
 import com.ecommerce.shop.backend.constants.AddressLabel;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
 @Setter
+@Data
 public class AddressResponse {
     private UUID id;
     private String fullname;

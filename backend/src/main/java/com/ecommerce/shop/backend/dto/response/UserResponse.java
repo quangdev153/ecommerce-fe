@@ -1,6 +1,6 @@
 package com.ecommerce.shop.backend.dto.response;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,19 +16,17 @@ import lombok.Setter;
 
 @Data
 @Builder
-@AllArgsConstructor 
+@AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 public class UserResponse {
     private UUID id;
     private String fullname;
-    private RoleName role;
     private String email;
     private String phone;
     private List<AddressResponse> addresses;
     private String avatar;
-    private LocalDateTime birthday;
+    private LocalDate birthday;
     private Gender gender;
-    private String token; // Token for authentication (if JWT is used)
 }

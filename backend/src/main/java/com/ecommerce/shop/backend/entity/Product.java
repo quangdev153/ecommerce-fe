@@ -27,57 +27,58 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name="products")
+@Table(name = "products")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class Product {
     @Id
-    @GeneratedValue(strategy=GenerationType.UUID)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name="name", nullable=false, length=100)
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name="description", length=255)
+    @Column(name = "description", length = 255)
     private String description;
 
-    @Column(name="price", nullable=false, precision=10, scale=2)
+    @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
-    @Column(name="discount", nullable=false)
+    @Column(name = "discount", nullable = false)
     private Integer discount;
 
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="category_id", nullable=false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
     @JsonIgnore
     private Category category; // nhieu san pham thuoc 1 danh muc
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name="variant_options",columnDefinition="jsonb")
-    private String variants; 
-     
+    @Column(name = "variant_options", columnDefinition = "jsonb")
+    private String variants;
 
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="shop_id", nullable=false)
+    @Column(name = "stock", nullable = false)
+    private Integer stock;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shop_id", nullable = false)
     @JsonIgnore
     private Shop shop; // nhieu san pham thuoc 1 cua hang
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name="image", columnDefinition = "jsonb")
+    @Column(name = "image", columnDefinition = "jsonb")
     private List<String> image;
-  
-    
-    @Column(name="create_at")
+
+    @Column(name = "created_at")
     private LocalDateTime createAt;
-    
+
     @UpdateTimestamp
-    @Column(name="update_at")
+    @Column(name = "updated_at")
     private LocalDateTime updateAt;
 
     @PrePersist
-    protected void onCreate(){
+    protected void onCreate() {
         createAt = LocalDateTime.now();
     }
 

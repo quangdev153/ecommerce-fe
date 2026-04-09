@@ -1,6 +1,6 @@
 package com.ecommerce.shop.backend.dto.request;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 import com.ecommerce.shop.backend.constants.Gender;
 
@@ -31,5 +31,5 @@ public class UpdateUserRequest {
     
     private Gender gender;
     
-    private LocalDateTime birthday;
+    private LocalDate birthday;
 }

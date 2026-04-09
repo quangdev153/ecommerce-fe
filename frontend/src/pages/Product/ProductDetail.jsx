@@ -10,13 +10,15 @@ const ProductDetail = () => {
   const [activeImage, setActiveImage] = useState(0);
   const [addingToCart, setAddingToCart] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
-  
+
   // State MỚI: Xử lý variants phức tạp (nhiều thuộc tính)
   const [parsedVariants, setParsedVariants] = useState({});
   const [selectedVariants, setSelectedVariants] = useState({}); // Lữu trữ dạng: { color: 'Titanium Black', storage: '256GB' }
-  
+
   const { id } = useParams();
-  const currentUserId = localStorage.getItem('userId');
+  const userStr = localStorage.getItem('user');
+  const currentUserId = userStr ? JSON.parse(userStr).id : null;
+
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -25,7 +27,7 @@ const ProductDetail = () => {
         setError(null);
         const response = await api.get(`products/${id}`);
         setProduct(response.data);
-        
+
         // Xử lý an toàn chuỗi JSON Variants từ Backend
         if (response.data.variants) {
           let vData = {};
@@ -82,7 +84,6 @@ const ProductDetail = () => {
       };
 
       await api.post(`/cart/${currentUserId}/items`, cartItemData);
-      
       setMessage({ type: 'success', text: 'Added to cart successfully!' });
       setQuantity(1);
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
@@ -105,17 +106,16 @@ const ProductDetail = () => {
   if (!product) return <div className="p-10 text-center text-red-500 font-bold">Không tìm thấy sản phẩm!</div>;
 
   // Xử lý mảng ảnh (Do api trả về mảng chuẩn nên lấy thẳng luôn)
-  const images = Array.isArray(product.image) && product.image.length > 0 
-    ? product.image 
+  const images = Array.isArray(product.image) && product.image.length > 0
+    ? product.image
     : ["https://via.placeholder.com/500?text=No+Image"];
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-8 font-sans text-gray-900">
       {/* Message Alert */}
       {message.text && (
-        <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${
-          message.type === 'success' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
-        }`}>
+        <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${message.type === 'success' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
+          }`}>
           <span className={message.type === 'success' ? 'text-green-600' : 'text-red-600'}>
             {message.type === 'success' ? '✓' : '✕'}
           </span>
@@ -131,25 +131,24 @@ const ProductDetail = () => {
       </nav>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16">
-        
+
         {/* ================= BÊN TRÁI: HÌNH ẢNH ================= */}
         <div className="space-y-4">
           <div className="bg-[#f0f0f0] rounded-[32px] p-8 flex justify-center items-center h-[400px] md:h-[500px] overflow-hidden">
-            <img 
-              src={images[activeImage]} 
-              alt={product.name} 
-              className="max-h-full object-contain mix-blend-multiply transition-all duration-300" 
+            <img
+              src={images[activeImage]}
+              alt={product.name}
+              className="max-h-full object-contain mix-blend-multiply transition-all duration-300"
             />
           </div>
-          
+
           <div className="grid grid-cols-4 gap-3 md:gap-4">
             {images.map((img, index) => (
-              <div 
-                key={index} 
-                onClick={() => setActiveImage(index)} 
-                className={`bg-[#f0f0f0] rounded-xl p-2 cursor-pointer border-2 transition-all duration-200 ${
-                  activeImage === index ? 'border-orange-500 shadow-md' : 'border-transparent hover:border-gray-300'
-                }`}
+              <div
+                key={index}
+                onClick={() => setActiveImage(index)}
+                className={`bg-[#f0f0f0] rounded-xl p-2 cursor-pointer border-2 transition-all duration-200 ${activeImage === index ? 'border-orange-500 shadow-md' : 'border-transparent hover:border-gray-300'
+                  }`}
               >
                 <div className="aspect-square bg-white rounded-lg overflow-hidden flex items-center justify-center">
                   <img src={img} alt={`Thumbnail ${index}`} className="w-full h-full object-cover mix-blend-multiply" />
@@ -182,14 +181,13 @@ const ProductDetail = () => {
                   </h3>
                   <div className="flex flex-wrap gap-3">
                     {parsedVariants[category].map((option, idx) => (
-                      <button 
-                        key={idx} 
+                      <button
+                        key={idx}
                         onClick={() => handleSelectVariant(category, option)}
-                        className={`px-5 py-2 rounded-xl border-2 font-medium transition-all duration-200 ${
-                          selectedVariants[category] === option 
-                            ? 'border-orange-500 bg-orange-50 text-orange-600' 
-                            : 'border-gray-200 text-gray-600 hover:border-orange-300'
-                        }`}
+                        className={`px-5 py-2 rounded-xl border-2 font-medium transition-all duration-200 ${selectedVariants[category] === option
+                          ? 'border-orange-500 bg-orange-50 text-orange-600'
+                          : 'border-gray-200 text-gray-600 hover:border-orange-300'
+                          }`}
                       >
                         {option}
                       </button>
@@ -203,9 +201,9 @@ const ProductDetail = () => {
           {/* Quantity & Actions */}
           <div className="flex items-center space-x-4 pt-4">
             <div className="flex items-center border rounded-lg">
-              <button onClick={() => setQuantity(q => Math.max(1, q-1))} className="px-4 py-2 hover:bg-gray-100">-</button>
+              <button onClick={() => setQuantity(q => Math.max(1, q - 1))} className="px-4 py-2 hover:bg-gray-100">-</button>
               <span className="px-4 font-medium">{quantity}</span>
-              <button onClick={() => setQuantity(q => q+1)} className="px-4 py-2 hover:bg-gray-100">+</button>
+              <button onClick={() => setQuantity(q => q + 1)} className="px-4 py-2 hover:bg-gray-100">+</button>
             </div>
             <button
               onClick={handleAddToCart}

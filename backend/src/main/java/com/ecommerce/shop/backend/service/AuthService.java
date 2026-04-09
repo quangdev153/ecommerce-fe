@@ -1,6 +1,5 @@
 package com.ecommerce.shop.backend.service;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,7 +36,6 @@ public class AuthService {
         return UserResponse.builder()
                 .id(savedUser.getId())
                 .email(savedUser.getEmail())
-                .role(savedUser.getRole())
                 .phone(savedUser.getPhone())
                 .fullname(savedUser.getFullname())
                 .avatar(savedUser.getAvatar())
@@ -56,7 +54,6 @@ public class AuthService {
         return UserResponse.builder()
                 .id(user.getId())
                 .email(user.getEmail())
-                .role(user.getRole())
                 .phone(user.getPhone())
                 .avatar(user.getAvatar())
                 .fullname(user.getFullname())
@@ -102,7 +99,6 @@ public class AuthService {
                 .id(updatedUser.getId())
                 .email(updatedUser.getEmail())
                 // .addresses(updatedUser.getAddresses())
-                .role(updatedUser.getRole())
                 .phone(updatedUser.getPhone())
                 .avatar(updatedUser.getAvatar())
                 .fullname(updatedUser.getFullname())
@@ -118,7 +114,6 @@ public class AuthService {
         return UserResponse.builder()
                 .id(user.getId())
                 .email(user.getEmail())
-                .role(user.getRole())
                 .phone(user.getPhone())
                 .avatar(user.getAvatar())
                 .fullname(user.getFullname())

@@ -9,6 +9,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 public class ShopApplication {
     public static void main(String[] args) {
         SpringApplication.run(ShopApplication.class, args);
-            System.out.println("ShopApplication is running...");
+        System.out.println("ShopApplication is running...");
     }
 }
