@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 
 const ProductDetail = () => {
   const [product, setProduct] = useState(null);
@@ -13,6 +13,7 @@ const ProductDetail = () => {
 
   const [parsedVariants, setParsedVariants] = useState({});
   const [selectedVariants, setSelectedVariants] = useState({});
+  const [relatedProducts, setRelatedProducts] = useState([]);
 
   const { id } = useParams();
   const userStr = localStorage.getItem('user');
@@ -50,6 +51,17 @@ const ProductDetail = () => {
             }
           });
           setSelectedVariants(initialSelections);
+        }
+
+        // Fetch related products from backend
+        if (response.data.category && response.data.category.id) {
+          try {
+            const relatedRes = await api.get(`products?categoryId=${response.data.category.id}`);
+            const related = relatedRes.data.filter(p => p.id !== id).slice(0, 4);
+            setRelatedProducts(related);
+          } catch (err) {
+            console.error("Lỗi lấy sản phẩm liên quan:", err);
+          }
         }
 
       } catch (error) {
@@ -382,23 +394,37 @@ const ProductDetail = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { id: 1, name: 'QPods Mini Wireless', price: 129.00, img: 'https://images.unsplash.com/photo-1606220588913-b3aecb4927e8?q=80&w=400' },
-              { id: 2, name: 'Hard Shell Travel Case', price: 45.00, img: 'https://images.unsplash.com/photo-1621570273763-7d885a5a1f68?q=80&w=400' },
-              { id: 3, name: 'Velvet Ear Pad Set', price: 29.00, img: 'https://images.unsplash.com/photo-1612282130134-49784d98ac61?q=80&w=400' },
-              { id: 4, name: 'Oak Wood Headphone Stand', price: 59.00, img: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?q=80&w=400' },
-            ].map(prod => (
-              <div key={prod.id} className="group cursor-pointer">
-                <div className="bg-[#1C1C1C] rounded-[2rem] h-64 mb-4 relative overflow-hidden flex items-center justify-center p-8">
-                  <button className="absolute top-4 right-4 w-8 h-8 bg-white rounded-full flex items-center justify-center text-gray-400 hover:text-[#F35C2B] transition shadow-sm z-10">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd"></path></svg>
-                  </button>
-                  <img src={prod.img} alt={prod.name} className="max-h-full object-contain group-hover:scale-110 transition duration-500 mix-blend-screen" />
-                </div>
-                <h4 className="font-bold text-gray-900 text-sm mb-1">{prod.name}</h4>
-                <p className="font-black text-[#F35C2B] text-sm">${prod.price.toFixed(2)}</p>
+            {relatedProducts.length > 0 ? relatedProducts.map(prod => {
+              const prodImg = Array.isArray(prod.image) && prod.image.length > 0
+                ? prod.image[0]
+                : 'https://images.unsplash.com/photo-1606220588913-b3aecb4927e8?q=80&w=400';
+              const finalPrice = Math.max(0, prod.price * (1 - (prod.discount || 0) / 100)).toFixed(2);
+
+              return (
+                <Link to={`/products/${prod.id}`} key={prod.id} className="group cursor-pointer block">
+                  <div className="bg-[#1C1C1C] rounded-[2rem] h-64 mb-4 relative overflow-hidden flex items-center justify-center p-8">
+                    {prod.discount > 0 && (
+                      <div className="absolute top-4 left-4 bg-[#F35C2B] text-white text-xs font-bold px-2 py-1 rounded-full z-10">
+                        -{prod.discount}%
+                      </div>
+                    )}
+                    <button className="absolute top-4 right-4 w-8 h-8 bg-white rounded-full flex items-center justify-center text-gray-400 hover:text-[#F35C2B] transition shadow-sm z-10" onClick={(e) => { e.preventDefault(); /* add to wishlist logic */ }}>
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd"></path></svg>
+                    </button>
+                    <img src={prodImg} alt={prod.name} className="max-h-full object-contain group-hover:scale-110 transition duration-500 mix-blend-screen" />
+                  </div>
+                  <h4 className="font-bold text-gray-900 text-sm mb-1 truncate">{prod.name}</h4>
+                  <div className="flex items-baseline gap-2">
+                    <p className="font-black text-[#F35C2B] text-sm">${finalPrice}</p>
+                    {prod.discount > 0 && <span className="text-xs text-gray-500 line-through">${Number(prod.price).toFixed(2)}</span>}
+                  </div>
+                </Link>
+              );
+            }) : (
+              <div className="col-span-4 text-center text-gray-400 font-medium py-10">
+                No related products found.
               </div>
-            ))}
+            )}
           </div>
         </div>
 
