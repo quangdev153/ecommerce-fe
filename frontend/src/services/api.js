@@ -10,4 +10,18 @@ const api = axios.create({
     }
 });
 
+api.interceptors.request.use(
+  (config) => {
+    // Lấy token từ localStorage (hoặc nơi bạn lưu lúc đăng nhập)
+    const token = localStorage.getItem('token'); 
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 export default api;

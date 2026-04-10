@@ -20,7 +20,7 @@ public class AddressRequest {
     private String fullname;
 
     @NotBlank(message = "Phone cannot be blank")
-    @Pattern(regexp="^(\\+84|0)\\d{9}$", message = "phone khong hop le")
+    @Pattern(regexp = "^(\\+84|0)\\d{9}$", message = "phone khong hop le")
     private String phone;
 
     @NotBlank(message = "Street cannot be blank")
@@ -29,8 +29,8 @@ public class AddressRequest {
     @NotBlank(message = "City cannot be blank")
     private String city;
 
-    @NotBlank(message = "State cannot be blank")
-    private String state;
+    @NotBlank(message = "District cannot be blank")
+    private String district;
 
     @NotBlank(message = "Postal code cannot be blank")
     private String postalCode;
@@ -38,5 +38,5 @@ public class AddressRequest {
     private AddressLabel addressLabel;
 
     private Boolean isDefault;
-    
+
 }

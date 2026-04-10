@@ -19,7 +19,7 @@ public class AddressResponse {
     private String phone;
     private String street;
     private String city;
-    private String state;
+    private String district;
     private String postalCode;
     private AddressLabel addressLabel;
     private Boolean isDefault;

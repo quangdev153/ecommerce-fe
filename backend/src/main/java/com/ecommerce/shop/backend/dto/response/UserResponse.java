@@ -25,7 +25,7 @@ public class UserResponse {
     private String fullname;
     private String email;
     private String phone;
-    private List<AddressResponse> addresses;
+    // private List<AddressResponse> addresses;
     private String avatar;
     private LocalDate birthday;
     private Gender gender;

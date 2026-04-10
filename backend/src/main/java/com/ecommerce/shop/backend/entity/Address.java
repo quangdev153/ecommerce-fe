@@ -21,46 +21,46 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
-@Setter 
+@Setter
 public class Address {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-        private UUID id;
+    private UUID id;
 
     @ManyToOne
-    @JoinColumn(name="user_id",nullable=false)
-    private User user;  
-    
-    @Column(name="fullname",length=255,nullable=false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "fullname", length = 255, nullable = false)
     private String fullname;
 
-    @Column(name="phone", length=20, nullable=false)
+    @Column(name = "phone", length = 20, nullable = false)
     private String phone;
 
-    @Column(name="street",length=255,nullable=false)
+    @Column(name = "street", length = 255, nullable = false)
     private String street;
 
-    @Column(name="city",length=100,nullable=false)
+    @Column(name = "city", length = 100, nullable = false)
     private String city;
 
-    @Column(name="state",length=100,nullable=false)
-    private String state;
+    @Column(name = "district", length = 100, nullable = false)
+    private String district;
 
-    @Column(name="postal_code",length=20,nullable=false)
+    @Column(name = "postal_code", length = 20, nullable = false)
     private String postalCode;
 
-    @Column(name="is_default",nullable=false)
-    private Boolean isDefault=false;
+    @Column(name = "is_default", nullable = false)
+    private Boolean isDefault = false;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="address_label",nullable=false, length=50)
-    private AddressLabel addressLabel; 
+    @Column(name = "address_label", nullable = false, length = 50)
+    private AddressLabel addressLabel;
 
-    @Column(name="created_at",nullable=false)
+    @Column(name = "created_at", nullable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    @Column(name="updated_at",nullable=false)
+    @Column(name = "updated_at", nullable = false)
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 

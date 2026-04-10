@@ -14,7 +14,7 @@ const formatBirthday = (birthdayValue) => {
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
   } catch (error) {
-    error.message = `Invalid date format: ${birthdayValue}`;  
+    error.message = `Invalid date format: ${birthdayValue}`;
     console.error(error);
     return "N/A";
   }
@@ -64,9 +64,9 @@ const PersonalInfoCard = ({ user, defaultAddress }) => (
         <FaUser size={18} className="text-[#EA4B46]" /> Personal Information
       </h3>
       <button className="bg-[#FDF3E9] text-[#EA4B46] p-3 rounded-xl flex items-center gap-2 text-sm font-bold">
-       <a href={`/profile/edit/${user?.id || user?.userId || 'default'}`}>
-        <FaEdit size={18} /> Edit Profile
-       </a>
+        <a href={`/profile/edit/${user?.id || user?.userId || 'default'}`}>
+          <FaEdit size={18} /> Edit Profile
+        </a>
       </button>
     </div>
     <div className="grid grid-cols-2 gap-x-12 gap-y-8">
@@ -75,9 +75,9 @@ const PersonalInfoCard = ({ user, defaultAddress }) => (
       <PersonalInfoItem label="PHONE NUMBER" value={user?.phone || "N/A"} />
       <PersonalInfoItem label="BIRTHDAY" value={formatBirthday(user?.birthday) || "N/A"} />
       <PersonalInfoItem label="GENDER" value={user?.gender || "N/A"} />
-      <PersonalInfoItem 
-        label="ADDRESS" 
-        value={defaultAddress ? `${defaultAddress.street}, ${defaultAddress.city}, ${defaultAddress.state}` : "N/A"} 
+      <PersonalInfoItem
+        label="ADDRESS"
+        value={defaultAddress ? `${defaultAddress.street}, ${defaultAddress.district}, ${defaultAddress.city}` : "N/A"}
       />
     </div>
   </div>
@@ -155,14 +155,14 @@ const RecentOrdersCard = () => {
 const UserProfileDashboardPage = () => {
   const { userId } = useParams(); // Lấy userId từ URL params (/profile/:userId)
   const [user, setUser] = useState(null);
-  const [address,setAddress]= useState(null);
+  const [address, setAddress] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
         setLoading(true);
-        
+
         // Nếu có userId từ URL, gọi API
         if (userId) {
           const response = await api.get(`/users/${userId}`);
