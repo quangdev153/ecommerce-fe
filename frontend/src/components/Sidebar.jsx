@@ -4,9 +4,8 @@ import { FaUser, FaShoppingBag, FaEdit, FaWallet, FaRegCommentDots } from 'react
 const SidebarItem = ({ icon: Icon, label, active, red, onClick }) => (
   <div
     onClick={onClick}
-    className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition ${
-      active ? 'bg-[#EA4B46] text-white' : 'text-gray-600 hover:bg-gray-50'
-    } ${red ? 'text-[#EA4B46]' : ''}`}
+    className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition ${active ? 'bg-[#EA4B46] text-white' : 'text-gray-600 hover:bg-gray-50'
+      } ${red ? 'text-[#EA4B46]' : ''}`}
   >
     <Icon size={18} />
     <span className={`text-sm ${active ? 'font-bold' : ''}`}>{label}</span>
@@ -35,9 +34,9 @@ const Sidebar = ({ user, fullname }) => {
       <nav className="space-y-2">
         <SidebarItem icon={FaUser} label="Personal Info" active />
         <SidebarItem icon={FaShoppingBag} label="My Orders" />
-        <SidebarItem onClick={()=>(window.location.href='/profile/addresses/'+(user?.id||user?.userId||"default"))} icon={FaEdit} label="Addresses" />
+        <SidebarItem onClick={() => (window.location.href = '/profile/addresses/' + (user?.id || user?.userId || "default"))} icon={FaEdit} label="Addresses" />
         <SidebarItem icon={FaWallet} label="Payment Methods" />
-        <SidebarItem icon={FaWallet} label="Notifications" />
+        <SidebarItem onClick={() => (window.location.href = '/notifications/' + (user?.id || user?.userId || "default"))} icon={FaWallet} label="Notifications" />
         <SidebarItem icon={FaEdit} label="Settings" />
         <div className="pt-6 border-t border-gray-100">
           <SidebarItem onClick={handleLogout} icon={FaRegCommentDots} label="Logout" red />

@@ -14,13 +14,13 @@ import EditProfileUser from './pages/Profile/EditProfileUser';
 import AddressProfile from './pages/Profile/AddressProfile';
 import AddressesCreate from './pages/Profile/AddressCreate';
 import CartItem from './pages/Cart/CartItem';
-
+import NotificationsPage from './pages/Notification/NotificationsPage';
 function App() {
   // Initialize state from localStorage
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     return localStorage.getItem('isLoggedIn') === 'true';
   });
-  
+
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('user');
     return savedUser ? JSON.parse(savedUser) : null;
@@ -34,8 +34,8 @@ function App() {
   return (
     <Router>
       <div className="min-h-screen flex flex-col font-sans text-gray-800 bg-gray-50/30 overflow-x-hidden">
-        
-     
+
+
         <Navbar isLoggedIn={isLoggedIn} user={user} setIsLoggedIn={setIsLoggedIn} setUser={setUser} />
 
         <main className="flex-grow w-full overflow-x-hidden">
@@ -51,6 +51,7 @@ function App() {
             <Route path="/profile/addresses/:userId" element={<AddressProfile />} />
             <Route path="/address/create/:userId" element={<AddressesCreate />} />
             <Route path="/cart/:userId" element={<CartItem />} />
+            <Route path="/notifications/:userId" element={<NotificationsPage />} />
           </Routes>
         </main>
 

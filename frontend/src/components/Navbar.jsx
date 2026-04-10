@@ -110,9 +110,11 @@ const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
               </span>
             </button>
           </Link>
-          <button className="text-gray-600 hover:text-red-500 transition text-xl">
-            🔔
-          </button>
+          <Link to={`/notifications/${user?.id || user?.userId || 'default'}`}>
+            <button className="relative p-2 text-gray-600 hover:text-red-500 transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-red-500 rounded-full">
+              🔔
+            </button>
+          </Link>
 
           {/* Conditional: Login/Register or User Menu */}
           {!isLoggedIn ? (
