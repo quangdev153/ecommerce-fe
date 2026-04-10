@@ -1,5 +1,7 @@
 package com.ecommerce.shop.backend.dto.response;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 import lombok.AllArgsConstructor;
@@ -15,4 +17,8 @@ public class CartResponse {
     private UUID productId;
     private int quantity;
     private String selectedOptions;
+
+    private String productName;
+    private BigDecimal productPrice;
+    private String productImage;
 }

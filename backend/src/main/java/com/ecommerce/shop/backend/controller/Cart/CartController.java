@@ -1,9 +1,12 @@
 package com.ecommerce.shop.backend.controller.Cart;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,6 +27,7 @@ public class CartController {
 
     private final CartService cartService;
 
+    // them san pham va gio
     @PostMapping("/{currentUserId}/items")
     public ResponseEntity<?> addToCart(@PathVariable("currentUserId") UUID currentUserId,
             @RequestBody CartRequest cartRequest) {
@@ -33,6 +37,25 @@ public class CartController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(500).body("Erorr get data cart");
+        }
+    }
+
+    // lay san pham
+    @GetMapping("/{userId}")
+    public ResponseEntity<?> getCartItems(@PathVariable("userId") UUID userId) {
+        List<CartResponse> cartItem = cartService.getCartItems(userId);
+        return ResponseEntity.ok(cartItem);
+    }
+
+    @DeleteMapping("/{userId}/items/{cartItemId}")
+    public ResponseEntity<?> deleteCartItem(@PathVariable("userId") UUID userId,
+            @PathVariable("cartItemId") UUID cartItemId) {
+        try {
+            cartService.deleteCartItem(userId, cartItemId);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("Error deleting cart item");
         }
     }
 

@@ -99,10 +99,17 @@ const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
 
         {/* Right Icons */}
         <div className="flex items-center gap-4 lg:gap-6 flex-shrink-0">
-          <button className="relative text-gray-600 hover:text-red-500 transition">
-            🛒
-            <span className="absolute -top-2.5 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">1</span>
-          </button>
+          <Link to={`/cart/${user?.id || user?.userId || 'default'}`}>
+            <button className="relative p-2 text-gray-600 hover:text-red-500 transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-red-500 rounded-full">
+              {/* Icon giỏ hàng có thể chỉnh size ở đây */}
+              <span className="text-xl">🛒</span>
+
+              {/* Badge số lượng */}
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
+                1
+              </span>
+            </button>
+          </Link>
           <button className="text-gray-600 hover:text-red-500 transition text-xl">
             🔔
           </button>
