@@ -1,13 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from '../../components/Sidebar';
 
 const NotificationsPage = () => {
     const [activeTab, setActiveTab] = useState('All');
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+            setUser(JSON.parse(savedUser));
+        }
+    }, []);
 
     return (
-        <div className="flex min-h-screen bg-[#FCF7F0] font-sans text-gray-900 selection:bg-red-200">
+        <div className="flex gap-8 items-start min-h-screen p-8 bg-[#FDF3E9] font-sans text-gray-900 selection:bg-red-200">
 
-            <Sidebar></Sidebar>
+            <Sidebar user={user} fullname={user?.fullname} />
 
             {/* ================= MAIN CONTENT ================= */}
             <main className="flex-1 w-full px-4 sm:px-8 md:px-10 lg:px-12 pt-6 sm:pt-8 pb-20 max-w-7xl mx-auto overflow-hidden">

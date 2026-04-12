@@ -16,15 +16,9 @@ import AddressesCreate from './pages/Profile/AddressCreate';
 import CartItem from './pages/Cart/CartItem';
 import NotificationsPage from './pages/Notification/NotificationsPage';
 function App() {
-  // Initialize state from localStorage
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return localStorage.getItem('isLoggedIn') === 'true';
-  });
-
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('user');
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
+  // Khởi tạo state rỗng, việc check user sẽ do Navbar (hoặc AuthContext) xử lý thông qua API /auth/me
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
 
   // Optional: Only if you need to do something after mount
   useEffect(() => {

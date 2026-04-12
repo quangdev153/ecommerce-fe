@@ -16,7 +16,7 @@ import com.ecommerce.shop.backend.repository.User.UserRepository;
 public class Oauth2UserService extends DefaultOAuth2UserService {
     @Autowired
     private UserRepository userRepository;
-    
+
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
         OAuth2User oAuth2User = super.loadUser(userRequest);
@@ -25,17 +25,16 @@ public class Oauth2UserService extends DefaultOAuth2UserService {
         String name = oAuth2User.getAttribute("name");
         String avatar = oAuth2User.getAttribute("avatar");
         String phone = oAuth2User.getAttribute("phone");
-        String address = oAuth2User.getAttribute("address");
         userRepository.findByEmail(email)
-            .orElseGet(() -> {
-                User  newUser = new User();
-                newUser.setEmail(email);
-                newUser.setFullname(name);
-                newUser.setPhone(phone);
-                newUser.setAvatar(avatar);
-                newUser.setProvider("google");
-        return userRepository.save(newUser);
-            });
+                .orElseGet(() -> {
+                    User newUser = new User();
+                    newUser.setEmail(email);
+                    newUser.setFullname(name);
+                    newUser.setPhone(phone);
+                    newUser.setAvatar(avatar);
+                    newUser.setProvider("google");
+                    return userRepository.save(newUser);
+                });
         return oAuth2User;
     }
 }
