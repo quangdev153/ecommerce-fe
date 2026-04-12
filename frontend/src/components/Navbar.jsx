@@ -1,75 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { API_BASE_URL, getCookie } from '../services/api';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext'; // Import hook từ Context
 
-const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
+const Navbar = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-  const navigate = useNavigate();
-
-  const clearAuth = async () => {
-    try {
-      // Call logout endpoint nếu có
-      await fetch(`${API_BASE_URL}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include'
-      });
-    } catch (error) {
-      console.error('Logout API error:', error);
-    }
-
-    // Xoá cookie token
-    document.cookie = 'token=; Max-Age=0; path=/';
-    setIsLoggedIn?.(false);
-    setUser(null);
-  };
-
-  useEffect(() => {
-    // Nếu đã có state user, không cần gọi API
-    if (isLoggedIn && user) {
-      console.log('User already logged in:', user);
-      return;
-    }
-
-    // Chỉ gọi /auth/me nếu chưa có user
-    const checkUserStatus = async () => {
-      try {
-        const token = getCookie('token');
-        const headers = {
-          'Content-Type': 'application/json',
-        };
-        if (token) {
-          headers.Authorization = `Bearer ${token}`;
-        }
-        const response = await fetch(`${API_BASE_URL}/auth/me`, {
-          method: 'GET',
-          headers,
-          credentials: 'include',
-        });
-
-        if (response.ok) {
-          const userData = await response.json();
-          setIsLoggedIn?.(true);
-          setUser(userData);
-          console.log('User authenticated:', userData);
-        } else {
-          clearAuth();
-        }
-      } catch (error) {
-        console.error("Lỗi xác thực:", error);
-        clearAuth();
-      }
-    };
-
-    checkUserStatus();
-  }, [isLoggedIn, user, setUser, setIsLoggedIn]);
-
+  // Lấy trực tiếp trạng thái và hàm từ AuthContext
+  const { user, isLoggedIn, logout } = useAuth();
 
   const handleLogout = () => {
-    clearAuth();
     setUserMenuOpen(false);
-    navigate('/', { replace: true });
-    window.location.reload(); // Force reload để reset state
+    logout(); // Gọi hàm logout từ Context, nó sẽ lo việc gọi API, xóa Cookie và chuyển trang
   };
 
   return (
@@ -102,9 +43,7 @@ const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
         <div className="flex items-center gap-4 lg:gap-6 flex-shrink-0">
           <Link to={`/cart/${user?.id || user?.userId || 'default'}`}>
             <button className="relative p-2 text-gray-600 hover:text-red-500 transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-red-500 rounded-full">
-              {/* Icon giỏ hàng có thể chỉnh size ở đây */}
               <span className="text-xl">🛒</span>
-
               {/* Badge số lượng */}
               <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
                 1
@@ -148,7 +87,6 @@ const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
                 <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden z-50">
                   {/* User Info */}
                   <div className="px-4 py-3 bg-red-50 border-b border-gray-200">
-                    {/* 3. ĐÃ FIX: Đổi fullname thành fullname */}
                     <p className="font-semibold text-gray-900">{user?.fullname || user?.name || 'User'}</p>
                     <p className="text-gray-600 text-sm">{user?.email}</p>
                   </div>

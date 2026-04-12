@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { useParams, Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext'; // 1. Import hook
 
 const ProductDetail = () => {
+  const { user } = useAuth(); // 2. Lấy user từ context 
+  console.log('User in ProductDetail:', user); // 3. Debug log
+  const currentUserId = user?.id || user?.userId || null;
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -16,8 +20,7 @@ const ProductDetail = () => {
   const [relatedProducts, setRelatedProducts] = useState([]);
 
   const { id } = useParams();
-  const userStr = localStorage.getItem('user');
-  const currentUserId = userStr ? JSON.parse(userStr).id : null;
+
 
   useEffect(() => {
     const fetchProduct = async () => {
