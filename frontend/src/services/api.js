@@ -4,16 +4,24 @@ export const API_BASE_URL = "http://localhost:8080/api";
 
 const api = axios.create({
     baseURL: API_BASE_URL,
-    withCredentials: true,
+    withCredentials: true, // Quan trọng để gửi kèm cookie HttpOnly
     headers: {
         "Content-Type": "application/json"
     }
 });
 
+// Hàm hỗ trợ lấy cookie (export để fetch thủ công gửi Bearer giống axios)
+export const getCookie = (name) => {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+  return null;
+};
+
 api.interceptors.request.use(
   (config) => {
-    // Lấy token từ localStorage (hoặc nơi bạn lưu lúc đăng nhập)
-    const token = localStorage.getItem('token'); 
+    // Đã bỏ localStorage, lấy từ Cookie (JWT)
+    const token = getCookie('token'); 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

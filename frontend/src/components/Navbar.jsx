@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../services/api';
+import { API_BASE_URL, getCookie } from '../services/api';
 
 const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -18,16 +18,14 @@ const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
       console.error('Logout API error:', error);
     }
 
-    // Clear local state
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('user');
-    localStorage.removeItem('token');
+    // Xoá cookie token
+    document.cookie = 'token=; Max-Age=0; path=/';
     setIsLoggedIn?.(false);
     setUser(null);
   };
 
   useEffect(() => {
-    // Nếu đã có user trong localStorage, không cần gọi API
+    // Nếu đã có state user, không cần gọi API
     if (isLoggedIn && user) {
       console.log('User already logged in:', user);
       return;
@@ -36,20 +34,23 @@ const Navbar = ({ isLoggedIn, user, setUser, setIsLoggedIn }) => {
     // Chỉ gọi /auth/me nếu chưa có user
     const checkUserStatus = async () => {
       try {
+        const token = getCookie('token');
+        const headers = {
+          'Content-Type': 'application/json',
+        };
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
         const response = await fetch(`${API_BASE_URL}/auth/me`, {
           method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include'
+          headers,
+          credentials: 'include',
         });
 
         if (response.ok) {
           const userData = await response.json();
           setIsLoggedIn?.(true);
           setUser(userData);
-          localStorage.setItem('isLoggedIn', 'true');
-          localStorage.setItem('user', JSON.stringify(userData));
           console.log('User authenticated:', userData);
         } else {
           clearAuth();

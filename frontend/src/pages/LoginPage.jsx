@@ -21,6 +21,7 @@ const LoginPage = () => {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({
           email: email,
           password: password,
@@ -35,15 +36,16 @@ const LoginPage = () => {
       const data = await response.json();
       console.log('Login successful:', data);
 
-      
-      localStorage.setItem('user', JSON.stringify(data));
-      localStorage.setItem('isLoggedIn', 'true');
       if (data.token) {
-        localStorage.setItem('token', data.token);
+        // Lưu token vào Cookie thay vì localStorage (hết hạn trong 1 ngày)
+        document.cookie = `token=${data.token}; path=/; max-age=86400; SameSite=Lax`;
       }
 
       if (rememberMe) {
-        localStorage.setItem('rememberEmail', email);
+        // Ghi lại email nếu user muốn nhớ đăng nhập
+        document.cookie = `rememberEmail=${email}; path=/; max-age=2592000; SameSite=Lax`;
+      } else {
+        document.cookie = `rememberEmail=; path=/; max-age=0; SameSite=Lax`;
       }
 
       navigate('/');

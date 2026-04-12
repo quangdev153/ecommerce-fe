@@ -5,7 +5,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,9 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.shop.backend.dto.request.LoginRequest;
 import com.ecommerce.shop.backend.dto.request.RegisterRequest;
+import com.ecommerce.shop.backend.dto.response.AuthResponse;
 import com.ecommerce.shop.backend.dto.response.UserResponse;
+import com.ecommerce.shop.backend.security.JwtService;
 import com.ecommerce.shop.backend.service.AuthService;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -30,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+    private final JwtService jwtService;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
@@ -45,10 +49,19 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletResponse httpResponse) {
         try {
-            UserResponse response = authService.login(request);
-            return ResponseEntity.ok(response);
+            UserResponse userResponse = authService.login(request);
+            String token = jwtService.generateToken(userResponse.getEmail());
+
+            Cookie cookie = new Cookie("token", token);
+            cookie.setPath("/");
+            cookie.setMaxAge(86400); // 1 day
+            cookie.setHttpOnly(false); // Đồng bộ cho bên Frontend có thể đọc nếu cần
+            httpResponse.addCookie(cookie);
+
+            AuthResponse authResponse = new AuthResponse(token, userResponse);
+            return ResponseEntity.ok(authResponse);
         } catch (Exception e) {
             Map<String, String> error = new HashMap<>();
             error.put("error", e.getMessage());
@@ -58,17 +71,31 @@ public class AuthController {
     }
 
     @GetMapping("/auth/me")
-    public ResponseEntity<?> getCurrentUser(@AuthenticationPrincipal OAuth2User principal) {
-        if (principal == null) {
+    public ResponseEntity<?> getCurrentUser(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        Map<String, Object> userInfo = new HashMap<>();
-        userInfo.put("email", principal.getAttribute("email"));
-        userInfo.put("name", principal.getAttribute("name"));
-        userInfo.put("avatar", principal.getAttribute("avatar"));
-        userInfo.put("phone", principal.getAttribute("phone"));
-        userInfo.put("address", principal.getAttribute("address"));
-        return ResponseEntity.ok(userInfo);
+        Object principal = authentication.getPrincipal();
+        if ("anonymousUser".equals(principal)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            if (principal instanceof OAuth2User oauth2User) {
+                String email = oauth2User.getAttribute("email");
+                if (email == null || email.isBlank()) {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                }
+                return ResponseEntity.ok(authService.getUserByEmail(email));
+            }
+            if (principal instanceof String email) {
+                return ResponseEntity.ok(authService.getUserByEmail(email));
+            }
+        } catch (RuntimeException ignored) {
+            // fall through
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
     @PostMapping("/auth/logout")
@@ -95,16 +122,17 @@ public class AuthController {
     // }
 
     // @PutMapping("/users/{userId}")
-    // public ResponseEntity<?> updateProfile(@PathVariable UUID userId, @Valid @RequestBody UpdateUserRequest request) {
-    //     try {
-    //         UserResponse response = authService.updateProfile(userId, request);
-    //         return ResponseEntity.ok(response);
-    //     } catch (RuntimeException e) {
-    //         Map<String, String> error = new HashMap<>();
-    //         error.put("error", e.getMessage());
-    //         error.put("message", "Update profile failed");
-    //         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-    //     }
+    // public ResponseEntity<?> updateProfile(@PathVariable UUID userId, @Valid
+    // @RequestBody UpdateUserRequest request) {
+    // try {
+    // UserResponse response = authService.updateProfile(userId, request);
+    // return ResponseEntity.ok(response);
+    // } catch (RuntimeException e) {
+    // Map<String, String> error = new HashMap<>();
+    // error.put("error", e.getMessage());
+    // error.put("message", "Update profile failed");
+    // return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    // }
     // }
 
 }
