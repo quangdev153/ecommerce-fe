@@ -23,6 +23,7 @@ const ProductPage = () => {
     const fetchCategories = async () => {
       try {
         const response = await api.get('/products/categories');
+        console.log(response.data);
         setCategories(response.data);
       } catch (error) {
         console.error("Lỗi lấy danh mục:", error);

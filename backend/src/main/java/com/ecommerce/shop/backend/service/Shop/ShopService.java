@@ -1,7 +1,6 @@
 package com.ecommerce.shop.backend.service.Shop;
 
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -19,14 +18,14 @@ public class ShopService {
     private final ProductRepository productRepository;
     private final ShopRepository shopRepository;
 
-    public List<CategoryResponse> getCategoriesByShopId(UUID shopId) {
+    public List<CategoryResponse> getCategoriesByShopId(Long shopId) {
         return productRepository.countCategoriesByShopId(shopId);
     }
-    public ShopResponse getShopById (UUID shopId){
+    public ShopResponse getShopById (Long shopId){
         Shop shop = shopRepository.findById(shopId)
                 .orElseThrow(() -> new RuntimeException("Shop not found with id: " + shopId));
         return ShopResponse.builder()
-                // .id(shop.getId())
+                .id(shop.getId())
                 .name(shop.getName())
                 .description(shop.getDescription())
                 .build();

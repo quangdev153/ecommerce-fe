@@ -10,7 +10,7 @@ const AddressesPage = () => {
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
-  const [ setSelectedAddressId] = useState(null); 
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
   const { userId } = useParams();
 
   const [formData, setFormData] = useState({
@@ -18,7 +18,7 @@ const AddressesPage = () => {
     phone: '',
     street: '',
     city: '',
-    state: '',
+    district: '',
     postalCode: '',
     addressLabel: 'HOME',
     isDefault: false
@@ -64,7 +64,7 @@ const AddressesPage = () => {
       phone: '',
       street: '',
       city: '',
-      state: '',
+      district: '',
       postalCode: '',
       addressLabel: 'HOME',
       isDefault: false
@@ -137,7 +137,7 @@ const AddressesPage = () => {
     try {
       setLoading(true);
       setMessage({ type: '', text: '' });
-      
+
       const selectedAddress = addresses.find(addr => addr.id === addressId);
       if (!selectedAddress) return;
 
@@ -185,11 +185,10 @@ const AddressesPage = () => {
 
           {/* Message */}
           {message.text && (
-            <div className={`mb-6 p-4 rounded-2xl flex items-center gap-3 ${
-              message.type === 'success' 
-                ? 'bg-green-50 border border-green-200' 
-                : 'bg-red-50 border border-red-200'
-            }`}>
+            <div className={`mb-6 p-4 rounded-2xl flex items-center gap-3 ${message.type === 'success'
+              ? 'bg-green-50 border border-green-200'
+              : 'bg-red-50 border border-red-200'
+              }`}>
               <span className={message.type === 'success' ? 'text-green-600' : 'text-red-600'}>
                 {message.type === 'success' ? '✓' : '✕'}
               </span>
@@ -203,7 +202,7 @@ const AddressesPage = () => {
           {showForm && (
             <div className="bg-white p-8 rounded-3xl shadow-sm mb-8 border border-gray-100">
               <h2 className="text-2xl font-bold mb-6">{editingId ? 'Edit Address' : 'Add New Address'}</h2>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <input
                   type="text"
@@ -239,9 +238,9 @@ const AddressesPage = () => {
                 />
                 <input
                   type="text"
-                  name="state"
-                  placeholder="State/Province"
-                  value={formData.state}
+                  name="district"
+                  placeholder="District"
+                  value={formData.district}
                   onChange={handleInputChange}
                   className="p-3 border border-gray-100 rounded-2xl bg-[#FDF6E9] outline-none focus:ring-2 focus:ring-red-200"
                 />
@@ -299,9 +298,8 @@ const AddressesPage = () => {
             {addresses?.map((addr) => (
               <div
                 key={addr.id}
-                className={`bg-white rounded-[1.5rem] p-6 border-2 transition duration-300 ${
-                  addr.isDefault ? 'border-red-500 shadow-sm' : 'border-transparent shadow-sm hover:border-gray-200'
-                }`}
+                className={`bg-white rounded-[1.5rem] p-6 border-2 transition duration-300 ${addr.isDefault ? 'border-red-500 shadow-sm' : 'border-transparent shadow-sm hover:border-gray-200'
+                  }`}
               >
                 {/* Card Header: Icon & Badge */}
                 <div className="flex justify-between items-start mb-5">
@@ -321,7 +319,7 @@ const AddressesPage = () => {
                 <p className="text-sm text-gray-500 mb-5">{addr.phone}</p>
                 <div className="text-sm text-gray-500 leading-relaxed mb-6">
                   {addr.street}<br />
-                  {addr.city}, {addr.state} {addr.postalCode}<br />
+                  {addr.city}, {addr.district} {addr.postalCode}<br />
 
                 </div>
 
@@ -330,11 +328,10 @@ const AddressesPage = () => {
                   <button
                     onClick={(e) => { e.stopPropagation(); handleSetDefault(addr.id); }}
                     disabled={loading}
-                    className={`flex-1 font-bold py-2.5 rounded-xl text-sm flex justify-center items-center gap-2 transition ${
-                      addr.isDefault
-                        ? 'bg-red-50 text-red-600 border border-red-200'
-                        : 'bg-[#f8f9fa] hover:bg-red-50 hover:text-red-600 text-gray-500'
-                    }`}
+                    className={`flex-1 font-bold py-2.5 rounded-xl text-sm flex justify-center items-center gap-2 transition ${addr.isDefault
+                      ? 'bg-red-50 text-red-600 border border-red-200'
+                      : 'bg-[#f8f9fa] hover:bg-red-50 hover:text-red-600 text-gray-500'
+                      }`}
                   >
                     {addr.isDefault ? '✓ Default' : '☆ Set Default'}
                   </button>

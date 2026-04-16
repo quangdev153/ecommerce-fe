@@ -2,7 +2,6 @@ package com.ecommerce.shop.backend.service.Cart;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -27,7 +26,7 @@ public class CartService {
     private final ProductRepository productRepository;
 
     // ham add
-    public CartResponse addToCart(UUID currentUserId, CartRequest cartRequest) {
+    public CartResponse addToCart(Long currentUserId, CartRequest cartRequest) {
         User user = userRepository.findById(currentUserId).orElseThrow(() -> new RuntimeException("User not found"));
         Product product = productRepository.findById(cartRequest.getProductId())
                 .orElseThrow(() -> new RuntimeException("Product not found"));
@@ -75,7 +74,7 @@ public class CartService {
     }
 
     // ham lay
-    public List<CartResponse> getCartItems(UUID userId) {
+    public List<CartResponse> getCartItems(Long userId) {
         Cart cart = cartRepository.findByUserId_Id(userId).orElse(null);
         if (cart == null || cart.getItems() == null) {
             return new ArrayList<>();
@@ -103,7 +102,7 @@ public class CartService {
         }).collect(Collectors.toList());
     }
 
-    public void deleteCartItem(UUID userId, UUID itemId) {
+    public void deleteCartItem(Long userId, Long itemId) {
         Cart cart = cartRepository.findByUserId_Id(userId).orElse(null);
         if (cart == null) {
             return;
@@ -112,4 +111,27 @@ public class CartService {
         cartRepository.save(cart);
     }
 
+    // cap nhat quantity
+    public CartResponse updateCartItem(Long userId, Long cartItemId, CartRequest cartRequest) {
+        Cart cart = cartRepository.findByUserId_Id(userId).orElse(null);
+        if (cart == null) {
+            return null;
+        }
+        CartItem cartItem = null;
+        for (CartItem item : cart.getItems()) {
+            if (item.getId().equals(cartItemId)) {
+                cartItem = item;
+                break;
+            }
+        }
+        if (cartItem != null) {
+            cartItem.setQuantity(cartRequest.getQuantity());
+        }
+        cartRepository.save(cart);
+        CartResponse cartResponse = new CartResponse();
+        cartResponse.setId(cart.getId());
+        int updateQty = (cartItem != null) ? cartItem.getQuantity() : cartRequest.getQuantity();
+        cartResponse.setQuantity(updateQty);
+        return cartResponse;
+    }
 }

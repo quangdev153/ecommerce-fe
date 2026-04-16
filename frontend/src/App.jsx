@@ -1,7 +1,7 @@
 // src/App.jsx
 import React from 'react';
 // BỎ import BrowserRouter (Router) ở đây đi, vì index.js đã lo việc đó rồi
-import { Routes, Route } from 'react-router-dom'; 
+import { Routes, Route } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -14,20 +14,16 @@ import ShopPage from './pages/Shop/ShopPage';
 import ProfileUser from './pages/Profile/ProfileUser';
 import EditProfileUser from './pages/Profile/EditProfileUser';
 import AddressProfile from './pages/Profile/AddressProfile';
-import AddressesCreate from './pages/Profile/AddressCreate';
 import CartItem from './pages/Cart/CartItem';
 import NotificationsPage from './pages/Notification/NotificationsPage';
-
+import AboutUs from './pages/AboutUs'
+import Checkout from './pages/Cart/Checkout'
+import SuccessPage from './pages/Cart/SuccessPage';
+import MyOrder from './pages/Profile/MyOrder';
 function App() {
-  // Bạn KHÔNG CẦN useState cho user và isLoggedIn ở đây nữa!
-  // Mọi thứ đã được AuthProvider (bên ngoài) tự động quản lý.
 
   return (
     <div className="min-h-screen flex flex-col font-sans text-gray-800 bg-gray-50/30 overflow-x-hidden">
-      
-      {/* Bây giờ Navbar sẽ tự gọi useAuth() bên trong nó để lấy thông tin.
-        Không cần truyền props rườm rà nữa!
-      */}
       <Navbar />
 
       <main className="flex-grow w-full overflow-x-hidden">
@@ -41,9 +37,13 @@ function App() {
           <Route path="/profile/:userId" element={<ProfileUser />} />
           <Route path="/profile/edit/:userId" element={<EditProfileUser />} />
           <Route path="/profile/addresses/:userId" element={<AddressProfile />} />
-          <Route path="/address/create/:userId" element={<AddressesCreate />} />
           <Route path="/cart/:userId" element={<CartItem />} />
           <Route path="/notifications/:userId" element={<NotificationsPage />} />
+          <Route path="/aboutus" element={<AboutUs />} />
+          <Route path="/checkout/:userId" element={<Checkout />} />
+          <Route path="/order-success/:orderId" element={<SuccessPage />} />
+          <Route path="/my-order/:userId" element={<MyOrder />} />
+
         </Routes>
       </main>
 

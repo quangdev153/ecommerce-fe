@@ -1,7 +1,6 @@
 package com.ecommerce.shop.backend.service.Product;
 
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -20,7 +19,7 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    public List<Product> getProductsByShopId(UUID shopId) {
+    public List<Product> getProductsByShopId(Long shopId) {
         return productRepository.findByShopId(shopId);
     }
 

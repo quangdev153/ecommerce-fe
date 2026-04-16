@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext'; // 1. Import hook
+import { useCart } from '../../context/CartContext';
 
 const ProductDetail = () => {
-  const { user } = useAuth(); // 2. Lấy user từ context 
+  const { user } = useAuth(); // 2. Lấy user từ context
+  const { incrementCart } = useCart();
   console.log('User in ProductDetail:', user); // 3. Debug log
   const currentUserId = user?.id || user?.userId || null;
   const [product, setProduct] = useState(null);
@@ -96,6 +98,7 @@ const ProductDetail = () => {
       };
 
       await api.post(`/cart/${currentUserId}/items`, cartItemData);
+      incrementCart();
       setMessage({ type: 'success', text: 'Added to cart successfully!' });
       setQuantity(1);
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);

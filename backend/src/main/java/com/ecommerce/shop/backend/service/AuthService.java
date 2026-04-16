@@ -10,6 +10,7 @@ import com.ecommerce.shop.backend.dto.request.LoginRequest;
 import com.ecommerce.shop.backend.dto.request.RegisterRequest;
 import com.ecommerce.shop.backend.dto.request.UpdateUserRequest;
 import com.ecommerce.shop.backend.dto.response.UserResponse;
+import com.ecommerce.shop.backend.entity.Address;
 import com.ecommerce.shop.backend.entity.User;
 import com.ecommerce.shop.backend.repository.User.UserRepository;
 
@@ -30,8 +31,23 @@ public class AuthService {
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .phone(request.getPhone())
                 .fullname(request.getFullname())
+                .provider("local")
                 .build();
-
+        Address address = Address.builder()
+                .user(user)
+                .fullname(request.getFullname())
+                .phone(request.getPhone())
+                .street(request.getStreet())
+                .city(request.getCity())
+                .district(request.getDistrict())
+                .postalCode(request.getPostalCode())
+                .addressLabel(request.getAddressLabel())
+                .isDefault(request.getIsDefault())
+                .build();
+        if (user.getAddresses() == null) {
+            user.setAddresses(new java.util.ArrayList<>());
+        }
+        user.getAddresses().add(address);
         User savedUser = userRepository.save(user);
         return UserResponse.builder()
                 .id(savedUser.getId())
@@ -62,7 +78,7 @@ public class AuthService {
                 .build();
     }
 
-    public UserResponse updateProfile(UUID userId, UpdateUserRequest request) {
+    public UserResponse updateProfile(Long userId, UpdateUserRequest request) {
         Optional<User> userOptional = userRepository.findById(userId);
         if (userOptional.isEmpty()) {
             throw new RuntimeException("User not found");
@@ -121,7 +137,7 @@ public class AuthService {
                 .build();
     }
 
-    public UserResponse getUserById(UUID userId) {
+    public UserResponse getUserById(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 

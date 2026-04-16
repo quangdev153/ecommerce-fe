@@ -1,22 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import Footer from '../../components/Footer';
+import { useParams } from 'react-router-dom';
+
 import api from '../../services/api';
+import { useCart } from '../../context/CartContext';
 
 const CartPage = () => {
+  const { userId: userIdParam } = useParams();
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [promoCode, setPromoCode] = useState('');
+  const { refreshCartCount } = useCart();
+
+  const resolvedUserId = (() => {
+    if (userIdParam) return Number(userIdParam);
+    const userData = localStorage.getItem('user');
+    const user = userData ? JSON.parse(userData) : null;
+    return user?.id ? Number(user.id) : null;
+  })();
 
   useEffect(() => {
     const fetchCartItems = async () => {
       try {
-        const userData = localStorage.getItem('user');
-        const user = userData ? JSON.parse(userData) : null;
-
-        if (user && user.id) {
-          const response = await api.get(`/cart/${user.id}`);
+        if (resolvedUserId) {
+          const response = await api.get(`/cart/${resolvedUserId}`);
           setCartItems(response.data || []);
+        } else {
+          setCartItems([]);
         }
       } catch (error) {
         console.error('Error fetching cart items:', error);
@@ -26,7 +36,7 @@ const CartPage = () => {
     };
 
     fetchCartItems();
-  }, []);
+  }, [resolvedUserId]);
 
   // Calculate totals
   const subtotal = cartItems.reduce((sum, item) => sum + ((item.productPrice || 0) * item.quantity), 0);
@@ -34,22 +44,30 @@ const CartPage = () => {
   const tax = subtotal * 0.08; // 8% tax
   const total = subtotal + shipping + tax;
 
-  // Update quantity
-  const updateQuantity = (id, newQty) => {
+  const updateQuantity = async (id, newQty) => {
     if (newQty <= 0) return;
     setCartItems(cartItems.map(item =>
       item.id === id ? { ...item, quantity: newQty } : item
     ));
+    try {
+      if (resolvedUserId) {
+        await api.put(`/cart/${resolvedUserId}/items/${id}`, {
+          quantity: newQty
+        });
+        refreshCartCount();
+      }
+    } catch (error) {
+      console.error('Error updating quantity in database:', error);
+    }
   };
 
   // Remove item
   const removeItem = async (id) => {
     try {
-      const userData = localStorage.getItem('user');
-      const user = userData ? JSON.parse(userData) : null;
-      if (user && user.id) {
-        await api.delete(`/cart/${user.id}/items/${id}`);
+      if (resolvedUserId) {
+        await api.delete(`/cart/${resolvedUserId}/items/${id}`);
         setCartItems(cartItems.filter(item => item.id !== id));
+        refreshCartCount();
       }
     } catch (error) {
       console.error('Error removing cart item:', error);
@@ -57,7 +75,6 @@ const CartPage = () => {
   };
 
   return (
-    // Sử dụng màu nền kem giống y hệt thiết kế
     <div className="bg-[#FEF5E6] min-h-screen font-sans pb-20">
 
       {/* Header */}
@@ -198,9 +215,11 @@ const CartPage = () => {
             </div>
 
             {/* Checkout Button */}
-            <button className="w-full bg-[#ef4444] hover:bg-red-600 text-white font-bold text-lg py-4 rounded-full transition-colors shadow-lg shadow-red-200 mb-4">
-              Proceed to Checkout
-            </button>
+            <Link to={`/checkout/${resolvedUserId}`}>
+              <button className="w-full bg-[#ef4444] hover:bg-red-600 text-white font-bold text-lg py-4 rounded-full transition-colors shadow-lg shadow-red-200 mb-4">
+                Proceed to Checkout
+              </button>
+            </Link>
 
             <div className="flex items-center justify-center gap-2 text-gray-400">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">

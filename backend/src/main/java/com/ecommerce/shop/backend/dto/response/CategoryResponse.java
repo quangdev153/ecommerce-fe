@@ -1,19 +1,26 @@
 package com.ecommerce.shop.backend.dto.response;
 
-import java.util.UUID;
+import java.math.BigDecimal;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-
-@Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Getter
+@Setter
 public class CategoryResponse {
-    private UUID id;
+    private Long id;
     private String categoryName;
-    private Long count;
+    private BigDecimal count;
+
+    public CategoryResponse(Long id, String categoryName, Long count) {
+        this.id = id;
+        this.categoryName = categoryName;
+        this.count = BigDecimal.valueOf(count);
+    }
 }

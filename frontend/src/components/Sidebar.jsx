@@ -5,9 +5,8 @@ import { API_BASE_URL } from '../services/api'; // Đảm bảo đường dẫn 
 const SidebarItem = ({ icon: Icon, label, active, red, onClick }) => (
   <div
     onClick={onClick}
-    className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition ${
-      active ? 'bg-[#EA4B46] text-white' : 'text-gray-600 hover:bg-gray-50'
-    } ${red ? 'text-[#EA4B46]' : ''}`}
+    className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition ${active ? 'bg-[#EA4B46] text-white' : 'text-gray-600 hover:bg-gray-50'
+      } ${red ? 'text-[#EA4B46]' : ''}`}
   >
     <Icon size={18} />
     <span className={`text-sm ${active ? 'font-bold' : ''}`}>{label}</span>
@@ -16,7 +15,7 @@ const SidebarItem = ({ icon: Icon, label, active, red, onClick }) => (
 
 // Thêm prop setIsLoggedIn và setUser nếu bạn muốn cập nhật state global ngay lập tức
 const Sidebar = ({ user, fullname, setUser, setIsLoggedIn }) => {
-  
+
   // 1. Hàm clearAuth bê nguyên từ mẫu sang để xử lý triệt để
   const clearAuth = async () => {
     try {
@@ -31,7 +30,7 @@ const Sidebar = ({ user, fullname, setUser, setIsLoggedIn }) => {
 
     // Xoá cookie token ở trình duyệt
     document.cookie = 'token=; Max-Age=0; path=/;';
-    
+
     // Xóa localStorage (nếu bạn có lưu ở đây)
     localStorage.removeItem('user');
     localStorage.removeItem('token');
@@ -61,30 +60,35 @@ const Sidebar = ({ user, fullname, setUser, setIsLoggedIn }) => {
         <h2 className="text-xl font-bold text-gray-900">{fullname || user?.fullname || user?.name || "User"}</h2>
         <p className="text-sm text-gray-500">{user?.email || "N/A"}</p>
       </div>
-      
+
       <nav className="space-y-2">
-        <SidebarItem 
-            onClick={() => (window.location.href = '/profile/' + (user?.id || user?.userId || ""))} 
-            icon={FaUser} 
-            label="Personal Info" 
-            active={window.location.pathname.includes('/profile') && !window.location.pathname.includes('/addresses')} 
+        <SidebarItem
+          onClick={() => (window.location.href = '/profile/' + (user?.id || user?.userId || ""))}
+          icon={FaUser}
+          label="Personal Info"
+          active={window.location.pathname.includes('/profile') && !window.location.pathname.includes('/addresses')}
         />
-        <SidebarItem icon={FaShoppingBag} label="My Orders" />
-        <SidebarItem 
-            onClick={() => (window.location.href = '/profile/addresses/' + (user?.id || user?.userId || ""))} 
-            icon={FaEdit} 
-            label="Addresses" 
-            active={window.location.pathname.includes('/addresses')} 
+        <SidebarItem
+          onClick={() => (window.location.href = '/my-order/' + (user?.id || user?.userId || ""))}
+          icon={FaShoppingBag}
+          label="My Orders"
+          active={window.location.pathname.includes('/my-order')}
+        />
+        <SidebarItem
+          onClick={() => (window.location.href = '/profile/addresses/' + (user?.id || user?.userId || ""))}
+          icon={FaEdit}
+          label="Addresses"
+          active={window.location.pathname.includes('/addresses')}
         />
         <SidebarItem icon={FaWallet} label="Payment Methods" />
-        <SidebarItem 
-            onClick={() => (window.location.href = '/notifications/' + (user?.id || user?.userId || ""))} 
-            icon={FaWallet} 
-            label="Notifications" 
-            active={window.location.pathname.includes('/notifications')} 
+        <SidebarItem
+          onClick={() => (window.location.href = '/notifications/' + (user?.id || user?.userId || ""))}
+          icon={FaWallet}
+          label="Notifications"
+          active={window.location.pathname.includes('/notifications')}
         />
         <SidebarItem icon={FaEdit} label="Settings" />
-        
+
         <div className="pt-6 border-t border-gray-100">
           <SidebarItem onClick={handleLogout} icon={FaRegCommentDots} label="Logout" red />
         </div>

@@ -1,8 +1,10 @@
 package com.ecommerce.shop.backend.dto.request;
 
+import com.ecommerce.shop.backend.constants.AddressLabel;
 import com.ecommerce.shop.backend.validation.FieldMatch;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -23,7 +25,7 @@ public class RegisterRequest {
 
     @NotBlank(message = "Password khong duoc de trong")
     @Size(min = 8, message = "password phai co it nhat 8 ky tu")
-    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+])(?=.{8,})$", message = "password phai chua it nhat 1 chu cai hoa, 1 chu cai thuong, 1 so va 1 ky tu dac biet")
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+]).{8,}$", message = "password phai chua it nhat 1 chu cai hoa, 1 chu cai thuong, 1 so va 1 ky tu dac biet")
     private String password;
 
     @NotBlank(message = "Confirm Password khong duoc de trong")
@@ -36,7 +38,21 @@ public class RegisterRequest {
     @Pattern(regexp = "^(\\+84|0)\\d{9}$", message = "phone khong hop le")
     private String phone;
 
-    @NotBlank(message = "Address khong duoc de trong")
-    private String address;
+    @NotBlank(message = "Street khong duoc de trong")
+    private String street;
 
+    @NotBlank(message = "City khong duoc de trong")
+    private String city;
+
+    @NotBlank(message = "District khong duoc de trong")
+    private String district;
+
+    @NotBlank(message = "Postal Code khong duoc de trong")
+    private String postalCode;
+
+    @NotNull(message = "Address Label khong duoc de trong")
+    private AddressLabel addressLabel;
+ 
+    @Builder.Default
+    private Boolean isDefault = true;
 }

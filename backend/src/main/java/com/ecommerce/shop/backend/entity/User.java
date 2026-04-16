@@ -9,14 +9,12 @@ import lombok.*;
 
 @Entity
 @Table(name = "users")
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class User {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+@Getter
+@Setter
+public class User extends BaseEntity {
 
     @Column(name = "email", nullable = false, unique = true, length = 100)
     private String email;
@@ -31,6 +29,7 @@ public class User {
     private String phone;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<Address> addresses = new ArrayList<>();
 
     @Column(name = "avatar_url", length = 255)
@@ -51,23 +50,6 @@ public class User {
     @Builder.Default
     private RoleName role = RoleName.CUSTOMER;
 
-    @Column(name = "create_at")
-    private LocalDateTime createAt;
-    @Column(name = "update_at")
-    private LocalDateTime updateAt;
-
     @Column(name = "birthday")
     private LocalDate birthday;
-
-    @PrePersist
-    protected void onCreate() {
-        createAt = LocalDateTime.now();
-        updateAt = LocalDateTime.now();
-    }
-
-    // tu dong cap nhat
-    @PreUpdate
-    protected void onUpdate() {
-        updateAt = LocalDateTime.now();
-    }
 }

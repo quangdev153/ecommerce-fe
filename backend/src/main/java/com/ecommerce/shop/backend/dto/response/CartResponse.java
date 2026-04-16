@@ -1,20 +1,22 @@
 package com.ecommerce.shop.backend.dto.response;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.UUID;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Getter
+@Setter
 public class CartResponse {
-    private UUID id;
-    private UUID userId;
-    private UUID productId;
+    private Long id;
+    private Long userId;
+    private Long productId;
     private int quantity;
     private String selectedOptions;
 

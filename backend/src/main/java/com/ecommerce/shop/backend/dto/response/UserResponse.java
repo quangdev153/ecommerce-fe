@@ -21,7 +21,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserResponse {
-    private UUID id;
+    private Long id;
     private String fullname;
     private String email;
     private String phone;

@@ -2,7 +2,6 @@ package com.ecommerce.shop.backend.service.User;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import com.ecommerce.shop.backend.dto.request.AddressRequest;
 import com.ecommerce.shop.backend.dto.response.AddressResponse;
-import com.ecommerce.shop.backend.dto.response.UserResponse;
 import com.ecommerce.shop.backend.entity.Address;
 import com.ecommerce.shop.backend.entity.User;
 import com.ecommerce.shop.backend.repository.Address.AddressRepository;
@@ -24,7 +22,7 @@ public class AddressService {
     @Autowired
     private UserRepository userRepository;
 
-    public AddressResponse createAddress(UUID userId, AddressRequest request) {
+    public AddressResponse createAddress(Long userId, AddressRequest request) {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User khong ton tai"));
 
         // default thì cập nhật tat ca true -> false
@@ -52,14 +50,14 @@ public class AddressService {
     }
 
     // Lay tat ca dia chi cua user
-    public List<AddressResponse> getAllAddresses(UUID userId) {
+    public List<AddressResponse> getAllAddresses(Long userId) {
         return addressRepository.findByUserId(userId).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
     // update dia chi
-    public AddressResponse updateAddress(UUID addressId, UUID userId, AddressRequest request) {
+    public AddressResponse updateAddress(Long addressId, Long userId, AddressRequest request) {
         Address address = addressRepository.findByIdAndUserId(addressId, userId)
                 .orElseThrow(() -> new RuntimeException("Address khong tim thay"));
 
@@ -85,7 +83,7 @@ public class AddressService {
     }
 
     // xoa dia chi
-    public void deleteAddress(UUID addressId, UUID userId) {
+    public void deleteAddress(Long addressId, Long userId) {
         Address address = addressRepository.findByIdAndUserId(addressId, userId)
                 .orElseThrow(() -> new RuntimeException("Address khong tim thay"));
         addressRepository.delete(address);
@@ -102,20 +100,18 @@ public class AddressService {
                 .postalCode(address.getPostalCode())
                 .addressLabel(address.getAddressLabel())
                 .isDefault(address.getIsDefault())
-                .createAt(address.getCreatedAt())
-                .updateAt(address.getUpdatedAt())
                 .build();
     }
 
     // lay 1 dia chi default
-    public AddressResponse getDefaultAddress(UUID userId) {
+    public AddressResponse getDefaultAddress(Long userId) {
         Address address = addressRepository.findByUserIdAndIsDefaultTrue(userId)
                 .orElseThrow(() -> new RuntimeException("Khong tim thay dia chi default"));
         return mapToResponse(address);
     }
 
     // cap nhat dia chi default
-    public AddressResponse updateDefaultAddress(UUID userId, AddressRequest request) {
+    public AddressResponse updateDefaultAddress(Long userId, AddressRequest request) {
         Optional<Address> addressOptional = addressRepository.findByUserIdAndIsDefaultTrue(userId);
         if (addressOptional.isEmpty()) {
             throw new RuntimeException("User not found");

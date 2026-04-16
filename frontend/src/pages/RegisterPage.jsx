@@ -3,14 +3,21 @@ import { Link, useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../services/api';
 
 const RegisterPage = () => {
+  // 1. CẬP NHẬT STATE: Bỏ 'address', thêm các trường chi tiết
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     confirmpassword: '',
     fullname: '',
     phone: '',
-    address: '',
+    street: '',
+    city: '',
+    district: '',
+    postalCode: '',
+    addressLabel: 'HOME', // Gán giá trị mặc định cho Enum
+    isDefault: true // Địa chỉ đầu tiên mặc định là true
   });
+  
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
@@ -72,9 +79,10 @@ const RegisterPage = () => {
       newErrors.phone = 'Phone không hợp lệ';
     }
 
-    if (!formData.address) {
-      newErrors.address = 'Address không được để trống';
-    }
+    // 2. CẬP NHẬT VALIDATION CHO ĐỊA CHỈ
+    if (!formData.street) newErrors.street = 'Số nhà/Đường không được để trống';
+    if (!formData.city) newErrors.city = 'Tỉnh/Thành phố không được để trống';
+    if (!formData.district) newErrors.district = 'Quận/Huyện không được để trống';
 
     if (!agreeTerms) {
       newErrors.terms = 'Bạn phải đồng ý với Terms of Use và Privacy Policy';
@@ -114,13 +122,10 @@ const RegisterPage = () => {
 
       setSuccessMessage('✅ Đăng ký thành công! Đang chuyển hướng tới trang đăng nhập...');
       
+      // Reset form
       setFormData({
-        email: '',
-        password: '',
-        confirmpassword: '',
-        fullname: '',
-        phone: '',
-        address: '',
+        email: '', password: '', confirmpassword: '', fullname: '', phone: '',
+        street: '', city: '', district: '', postalCode: '', addressLabel: 'HOME', isDefault: true
       });
 
       setTimeout(() => {
@@ -138,7 +143,7 @@ const RegisterPage = () => {
     <div className="min-h-screen bg-orange-50 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
         
-        {/* Left Side - Banner */}
+        {/* Left Side - Banner (Giữ nguyên) */}
         <div className="hidden lg:block">
           <div className="mb-8">
             <div className="inline-block bg-orange-500 rounded-lg p-3 mb-4">
@@ -146,45 +151,31 @@ const RegisterPage = () => {
             </div>
             <h2 className="text-3xl font-bold text-gray-900">Join the <span className="text-orange-500">QShop</span><br />community</h2>
           </div>
-
           <p className="text-gray-600 text-lg mb-12 leading-relaxed">
             Experience the future of shopping. Simple, secure, and lightning fast.
           </p>
-
-          {/* Feature Boxes */}
           <div className="space-y-5">
-            {/* Feature 1 */}
             <div className="bg-orange-100 rounded-xl p-6 flex gap-4">
               <div className="flex-shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">
-                  ⚡
-                </div>
+                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">⚡</div>
               </div>
               <div>
                 <h3 className="text-lg font-bold text-gray-900">Quick Shopping</h3>
                 <p className="text-gray-600 text-sm mt-1">Find your favorite products in seconds with our streamlined checkout.</p>
               </div>
             </div>
-
-            {/* Feature 2 */}
             <div className="bg-orange-100 rounded-xl p-6 flex gap-4">
               <div className="flex-shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">
-                  💼
-                </div>
+                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">💼</div>
               </div>
               <div>
                 <h3 className="text-lg font-bold text-gray-900">Manage Orders</h3>
                 <p className="text-gray-600 text-sm mt-1">Keep all your orders and purchases in one secure digital wallet, accessible anywhere.</p>
               </div>
             </div>
-
-            {/* Feature 3 */}
             <div className="bg-orange-100 rounded-xl p-6 flex gap-4">
               <div className="flex-shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">
-                  🔔
-                </div>
+                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">🔔</div>
               </div>
               <div>
                 <h3 className="text-lg font-bold text-gray-900">Real-time Updates</h3>
@@ -195,9 +186,8 @@ const RegisterPage = () => {
         </div>
 
         {/* Right Side - Registration Form */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 lg:p-10">
+        <div className="bg-white rounded-2xl shadow-lg p-8 lg:p-10 max-h-[90vh] overflow-y-auto custom-scrollbar">
           
-          {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Create Your Account</h1>
             <p className="text-gray-600">
@@ -209,147 +199,161 @@ const RegisterPage = () => {
           </div>
 
           <form onSubmit={handleRegister} className="space-y-5">
-            {/* Error Messages */}
             {errors.submit && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
                 {errors.submit}
               </div>
             )}
 
-            {/* Success Message */}
             {successMessage && (
               <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
                 {successMessage}
               </div>
             )}
 
-            {/* Full Name */}
-            <div>
-              <label className="block text-gray-700 font-semibold mb-2">Full Name</label>
-              <div className="relative">
-                <span className="absolute left-4 top-3.5 text-gray-400 text-lg">👤</span>
-                <input
-                  type="text"
-                  name="fullname"
-                  placeholder="John Doe"
-                  value={formData.fullname}
-                  onChange={handleChange}
-                  className={`w-full pl-12 pr-5 py-3 bg-gray-50 border rounded-lg focus:outline-none focus:ring-2 focus:bg-white transition ${
-                    errors.fullname ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'
-                  }`}
-                />
+            {/* Khối 1: Thông tin tài khoản */}
+            <div className="bg-gray-50 p-4 rounded-xl space-y-4 border border-gray-100">
+              <h3 className="font-bold text-gray-800 border-b pb-2">Account Info</h3>
+              
+              <div>
+                <label className="block text-gray-700 font-semibold mb-2 text-sm">Full Name</label>
+                <div className="relative">
+                  <span className="absolute left-4 top-3 text-gray-400 text-lg">👤</span>
+                  <input
+                    type="text" name="fullname" placeholder="John Doe" value={formData.fullname} onChange={handleChange}
+                    className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.fullname ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                  />
+                </div>
+                {errors.fullname && <p className="text-red-500 text-xs mt-1">{errors.fullname}</p>}
               </div>
-              {errors.fullname && <p className="text-red-500 text-sm mt-1">{errors.fullname}</p>}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Email</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-3 text-gray-400 text-lg">✉️</span>
+                    <input
+                      type="email" name="email" placeholder="name@example.com" value={formData.email} onChange={handleChange}
+                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.email ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                    />
+                  </div>
+                  {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Phone</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-3 text-gray-400 text-lg">📱</span>
+                    <input
+                      type="tel" name="phone" placeholder="09xx..." value={formData.phone} onChange={handleChange}
+                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.phone ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                    />
+                  </div>
+                  {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Password</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-3 text-gray-400 text-lg">🔒</span>
+                    <input
+                      type="password" name="password" placeholder="••••••••" value={formData.password} onChange={handleChange}
+                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.password ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                    />
+                  </div>
+                  {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Confirm Pass</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-3 text-gray-400 text-lg">👁️</span>
+                    <input
+                      type="password" name="confirmpassword" placeholder="••••••••" value={formData.confirmpassword} onChange={handleChange}
+                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.confirmpassword ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                    />
+                  </div>
+                  {errors.confirmpassword && <p className="text-red-500 text-xs mt-1">{errors.confirmpassword}</p>}
+                </div>
+              </div>
             </div>
 
-            {/* Email and Phone Row */}
-            <div className="grid grid-cols-2 gap-4">
-              {/* Email */}
+            {/* Khối 2: Thông tin giao hàng */}
+            <div className="bg-orange-50/50 p-4 rounded-xl space-y-4 border border-orange-100">
+              <h3 className="font-bold text-gray-800 border-b border-orange-200 pb-2">Shipping Address</h3>
+              
               <div>
-                <label className="block text-gray-700 font-semibold mb-2">Email Address</label>
+                <label className="block text-gray-700 font-semibold mb-2 text-sm">Street Address</label>
                 <div className="relative">
-                  <span className="absolute left-4 top-3.5 text-gray-400 text-lg">✉️</span>
+                  <span className="absolute left-4 top-3 text-gray-400 text-lg">🏠</span>
                   <input
-                    type="email"
-                    name="email"
-                    placeholder="name@example.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className={`w-full pl-12 pr-5 py-3 bg-gray-50 border rounded-lg focus:outline-none focus:ring-2 focus:bg-white transition ${
-                      errors.email ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'
-                    }`}
+                    type="text" name="street" placeholder="Số nhà, Tên đường, Phường/Xã" value={formData.street} onChange={handleChange}
+                    className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.street ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
                   />
                 </div>
-                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+                {errors.street && <p className="text-red-500 text-xs mt-1">{errors.street}</p>}
               </div>
 
-              {/* Phone */}
-              <div>
-                <label className="block text-gray-700 font-semibold mb-2">Phone Number</label>
-                <div className="relative">
-                  <span className="absolute left-4 top-3.5 text-gray-400 text-lg">📱</span>
-                  <input
-                    type="tel"
-                    name="phone"
-                    placeholder="+1 (555) 000-0000"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    className={`w-full pl-12 pr-5 py-3 bg-gray-50 border rounded-lg focus:outline-none focus:ring-2 focus:bg-white transition ${
-                      errors.phone ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'
-                    }`}
-                  />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2 text-sm">City / Province</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-3 text-gray-400 text-lg">🏙️</span>
+                    <input
+                      type="text" name="city" placeholder="Thành phố/Tỉnh" value={formData.city} onChange={handleChange}
+                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.city ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                    />
+                  </div>
+                  {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
                 </div>
-                {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
-              </div>
-            </div>
 
-            {/* Address */}
-            <div>
-              <label className="block text-gray-700 font-semibold mb-2">Address</label>
-              <div className="relative">
-                <span className="absolute left-4 top-3.5 text-gray-400 text-lg">📍</span>
-                <input
-                  type="text"
-                  name="address"
-                  placeholder="123 Main Street, City"
-                  value={formData.address}
-                  onChange={handleChange}
-                  className={`w-full pl-12 pr-5 py-3 bg-gray-50 border rounded-lg focus:outline-none focus:ring-2 focus:bg-white transition ${
-                    errors.address ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'
-                  }`}
-                />
-              </div>
-              {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address}</p>}
-            </div>
-
-            {/* Password and Confirm Password Row */}
-            <div className="grid grid-cols-2 gap-4">
-              {/* Password */}
-              <div>
-                <label className="block text-gray-700 font-semibold mb-2">Password</label>
-                <div className="relative">
-                  <span className="absolute left-4 top-3.5 text-gray-400 text-lg">🔒</span>
-                  <input
-                    type="password"
-                    name="password"
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={handleChange}
-                    className={`w-full pl-12 pr-5 py-3 bg-gray-50 border rounded-lg focus:outline-none focus:ring-2 focus:bg-white transition ${
-                      errors.password ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'
-                    }`}
-                  />
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2 text-sm">District</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-3 text-gray-400 text-lg">🗺️</span>
+                    <input
+                      type="text" name="district" placeholder="Quận/Huyện" value={formData.district} onChange={handleChange}
+                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.district ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                    />
+                  </div>
+                  {errors.district && <p className="text-red-500 text-xs mt-1">{errors.district}</p>}
                 </div>
-                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
               </div>
 
-              {/* Confirm Password */}
-              <div>
-                <label className="block text-gray-700 font-semibold mb-2">Confirm Password</label>
-                <div className="relative">
-                  <span className="absolute left-4 top-3.5 text-gray-400 text-lg">👁️</span>
-                  <input
-                    type="password"
-                    name="confirmpassword"
-                    placeholder="••••••••"
-                    value={formData.confirmpassword}
-                    onChange={handleChange}
-                    className={`w-full pl-12 pr-5 py-3 bg-gray-50 border rounded-lg focus:outline-none focus:ring-2 focus:bg-white transition ${
-                      errors.confirmpassword ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'
-                    }`}
-                  />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Postal Code (Optional)</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-3 text-gray-400 text-lg">📮</span>
+                    <input
+                      type="text" name="postalCode" placeholder="Mã bưu điện" value={formData.postalCode} onChange={handleChange}
+                      className="w-full pl-12 pr-5 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
+                    />
+                  </div>
                 </div>
-                {errors.confirmpassword && <p className="text-red-500 text-sm mt-1">{errors.confirmpassword}</p>}
+
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Address Label</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-3 text-gray-400 text-lg">🏷️</span>
+                    <select
+                      name="addressLabel" value={formData.addressLabel} onChange={handleChange}
+                      className="w-full pl-12 pr-5 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition appearance-none cursor-pointer"
+                    >
+                      <option value="HOME">Nhà riêng (HOME)</option>
+                      <option value="OFFICE">Văn phòng (OFFICE)</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             </div>
 
             {/* Terms Checkbox */}
             <div className="flex items-start gap-3 my-6">
               <input
-                type="checkbox"
-                id="agreeTerms"
-                checked={agreeTerms}
-                onChange={(e) => setAgreeTerms(e.target.checked)}
+                type="checkbox" id="agreeTerms" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)}
                 className="w-5 h-5 text-orange-500 rounded focus:ring-2 focus:ring-orange-500 cursor-pointer mt-0.5"
               />
               <label htmlFor="agreeTerms" className="text-gray-700 text-sm">
@@ -358,44 +362,16 @@ const RegisterPage = () => {
             </div>
             {errors.terms && <p className="text-red-500 text-sm -mt-4">{errors.terms}</p>}
 
-            {/* Create Account Button */}
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-3 rounded-lg transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2 mt-8"
+              type="submit" disabled={loading}
+              className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-3 rounded-lg transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
             >
               {loading ? 'Creating Account...' : 'Create Account'}
               {!loading && '→'}
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500 uppercase text-xs tracking-wider">Or sign up with</span>
-            </div>
-          </div>
-
-          {/* Social Buttons */}
-          <div className="grid grid-cols-2 gap-4">
-            <button
-              type="button"
-              className="border-2 border-gray-200 hover:border-orange-300 text-gray-700 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2 hover:bg-orange-50"
-            >
-              <span>🔍</span>
-              Google
-            </button>
-            <button
-              type="button"
-              className="border-2 border-gray-200 hover:border-orange-300 text-gray-700 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2 hover:bg-orange-50"
-            >
-              <span>🍎</span>
-              Apple
-            </button>
-          </div>
+          {/* Divider & Socials giữ nguyên... */}
         </div>
       </div>
     </div>

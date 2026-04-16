@@ -1,7 +1,7 @@
 package com.ecommerce.shop.backend.controller.Product;
 
 import java.util.List;
-import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,27 +12,23 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ecommerce.shop.backend.dto.response.CategoryResponse;
 import com.ecommerce.shop.backend.entity.Category;
 import com.ecommerce.shop.backend.entity.Product;
 import com.ecommerce.shop.backend.repository.Category.CategoryRepository;
 import com.ecommerce.shop.backend.repository.Product.ProductRepository;
-import com.ecommerce.shop.backend.service.Product.ProductService;
 
 import lombok.RequiredArgsConstructor;
 
-
-
-
-
 @RestController
 @RequestMapping("/api/products")
+@CrossOrigin("http://localhost:5173")
 @RequiredArgsConstructor
-@CrossOrigin(origins="*")
+
 public class ProductController {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
-    private final ProductService productService;
 
     @GetMapping("/flash-sale")
     public ResponseEntity<List<Product>> getFlashSaleProducts() {
@@ -48,21 +44,21 @@ public class ProductController {
 
     @GetMapping("/{productId}")
     @Transactional(readOnly = true)
-    public ResponseEntity<Product> getProductById(@PathVariable("productId") String productId) {
-        return productRepository.findById(UUID.fromString(productId))
+    public ResponseEntity<Product> getProductById(@PathVariable("productId") Long productId) {
+        return productRepository.findById(productId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/categories")
-    public ResponseEntity<List<Category>> getAllCategory(){
+    public ResponseEntity<List<Category>> getAllCategory() {
         List<Category> categories = categoryRepository.findAll();
         return ResponseEntity.ok(categories);
     }
 
     @GetMapping
     public ResponseEntity<List<Product>> getAllProducts(
-            @RequestParam(required = false) UUID categoryId) { 
+            @RequestParam(required = false) Long categoryId) {
         List<Product> products;
         if (categoryId != null) {
             Category category = categoryRepository.findById(categoryId).orElse(null);
@@ -75,7 +71,5 @@ public class ProductController {
         }
         return ResponseEntity.ok(products);
     }
-    
 
-    
 }

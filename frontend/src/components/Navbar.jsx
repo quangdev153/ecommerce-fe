@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext'; // Import hook từ Context
+import { useCart } from '../context/CartContext';
 
 const Navbar = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   // Lấy trực tiếp trạng thái và hàm từ AuthContext
   const { user, isLoggedIn, logout } = useAuth();
+  const { cartCount, floatItems } = useCart();
 
   const handleLogout = () => {
     setUserMenuOpen(false);
@@ -27,7 +29,7 @@ const Navbar = () => {
         <div className="hidden lg:flex gap-8 font-medium text-gray-600">
           <Link to="/" className="hover:text-red-500 transition">Home</Link>
           <Link to="/products" className="hover:text-red-500 transition">Products</Link>
-          <Link to="/about" className="hover:text-red-500 transition">About Us</Link>
+          <Link to="/aboutus" className="hover:text-red-500 transition">About Us</Link>
         </div>
 
         {/* Search Bar */}
@@ -44,10 +46,21 @@ const Navbar = () => {
           <Link to={`/cart/${user?.id || user?.userId || 'default'}`}>
             <button className="relative p-2 text-gray-600 hover:text-red-500 transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-red-500 rounded-full">
               <span className="text-xl">🛒</span>
-              {/* Badge số lượng */}
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
-                1
-              </span>
+              {/* Badge số lượng thực */}
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
+                  {cartCount > 99 ? '99+' : cartCount}
+                </span>
+              )}
+              {/* Hiệu ứng +N nổi lên khi addToCart */}
+              {floatItems.map(item => (
+                <span
+                  key={item.id}
+                  className="absolute -top-3 left-1/2 -translate-x-1/2 text-red-500 font-black text-xs pointer-events-none float-up"
+                >
+                  +{item.qty}
+                </span>
+              ))}
             </button>
           </Link>
           <Link to={`/notifications/${user?.id || user?.userId || 'default'}`}>

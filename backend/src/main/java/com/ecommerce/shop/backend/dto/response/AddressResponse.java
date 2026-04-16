@@ -1,11 +1,15 @@
 package com.ecommerce.shop.backend.dto.response;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 import com.ecommerce.shop.backend.constants.AddressLabel;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Builder
 @NoArgsConstructor
@@ -14,7 +18,7 @@ import lombok.*;
 @Setter
 @Data
 public class AddressResponse {
-    private UUID id;
+    private Long id;
     private String fullname;
     private String phone;
     private String street;

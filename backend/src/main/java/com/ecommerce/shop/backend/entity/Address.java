@@ -1,15 +1,5 @@
 package com.ecommerce.shop.backend.entity;
 
-import java.sql.SQLType;
-import java.time.LocalDateTime;
-import java.util.UUID;
-
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.JdbcType;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.UpdateTimestamp;
-import org.hibernate.type.SqlTypes;
-
 import com.ecommerce.shop.backend.constants.AddressLabel;
 
 import jakarta.persistence.*;
@@ -22,10 +12,7 @@ import lombok.*;
 @AllArgsConstructor
 @Getter
 @Setter
-public class Address {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+public class Address extends BaseEntity {
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
@@ -55,13 +42,4 @@ public class Address {
     @Enumerated(EnumType.STRING)
     @Column(name = "address_label", nullable = false, length = 50)
     private AddressLabel addressLabel;
-
-    @Column(name = "created_at", nullable = false)
-    @CreationTimestamp
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    @UpdateTimestamp
-    private LocalDateTime updatedAt;
-
 }

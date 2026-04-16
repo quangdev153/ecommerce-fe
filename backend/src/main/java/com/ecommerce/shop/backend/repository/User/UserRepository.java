@@ -9,10 +9,10 @@ import org.springframework.stereotype.Repository;
 import com.ecommerce.shop.backend.entity.User;
 
 @Repository
-public interface UserRepository extends JpaRepository<User, UUID> {
+public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
 
-    Optional<User> findById(UUID id);
+    Optional<User> findById(Long id);
 }

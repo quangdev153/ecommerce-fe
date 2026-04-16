@@ -33,7 +33,7 @@ public class UserController {
     private final AuthService authService;
 
     @GetMapping("/{userId}")
-    public ResponseEntity<?> getUserById(@PathVariable UUID userId) {
+    public ResponseEntity<?> getUserById(@PathVariable Long userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         UserResponse userResponse = new UserResponse();
         userResponse.setId(user.getId());
@@ -46,8 +46,8 @@ public class UserController {
         return ResponseEntity.ok(userResponse);
     }
 
-        @PutMapping("/{userId}")
-    public ResponseEntity<?> updateProfile(@PathVariable UUID userId, @Valid @RequestBody UpdateUserRequest request) {
+    @PutMapping("/{userId}")
+    public ResponseEntity<?> updateProfile(@PathVariable Long userId, @Valid @RequestBody UpdateUserRequest request) {
         try {
             UserResponse response = authService.updateProfile(userId, request);
             return ResponseEntity.ok(response);
