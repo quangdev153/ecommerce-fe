@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import api from '../services/api';
+import { mockCartItems } from '../utils/mockData';
 import { useAuth } from './AuthContext';
 
 const CartContext = createContext();
@@ -11,15 +11,10 @@ export const CartProvider = ({ children }) => {
   const [cartCount, setCartCount] = useState(0);
   const [floatItems, setFloatItems] = useState([]); // [{id, qty}] for +N animations
 
-  const fetchCartCount = async () => {
+  const fetchCartCount = () => {
     const userId = user?.id || user?.userId;
     if (!userId) { setCartCount(0); return; }
-    try {
-      const res = await api.get(`/cart/${userId}`);
-      setCartCount((res.data || []).length);
-    } catch (e) {
-      console.error('Error fetching cart count:', e);
-    }
+    setCartCount(mockCartItems.length);
   };
 
   useEffect(() => {
@@ -30,18 +25,21 @@ export const CartProvider = ({ children }) => {
     }
   }, [isLoggedIn, user?.id, user?.userId]);
 
-  // Gọi sau khi addToCart thành công - fetch lại count từ API + trigger animation
-  const incrementCart = async () => {
+  // Gọi sau khi addToCart thành công - trigger animation
+  const incrementCart = () => {
     const id = Date.now();
     setFloatItems(prev => [...prev, { id, qty: 1 }]);
     setTimeout(() => {
       setFloatItems(prev => prev.filter(item => item.id !== id));
     }, 900);
-    await fetchCartCount(); // Lấy số thực từ API, tránh tăng nhầm khi sản phẩm đã có trong giỏ
+    setCartCount(prev => prev + 1); // Mock increment
   };
 
   // Gọi khi xóa item hoặc thay đổi số lượng từ trang Cart
-  const refreshCartCount = () => fetchCartCount();
+  const refreshCartCount = () => {
+    // Normally fetch from API, for mock we just keep the state or read from a local var
+    setCartCount(mockCartItems.length); 
+  };
 
   return (
     <CartContext.Provider value={{ cartCount, floatItems, incrementCart, refreshCartCount }}>

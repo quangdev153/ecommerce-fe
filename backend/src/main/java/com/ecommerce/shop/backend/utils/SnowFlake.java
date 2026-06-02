@@ -9,8 +9,9 @@ public class SnowFlake {
     private final long datacenterIdBits = 5L;
     private final long sequenceBits = 12L;
 
-    private final long maxWorkerId = ~(-1L << workerIdBits);
-    private final long maxDatacenterId = ~(-1L << datacenterIdBits);
+    // Đang hardcode 1 máy chủ
+    // private final long maxWorkerId = ~(-1L << workerIdBits);
+    // private final long maxDatacenterId = ~(-1L << datacenterIdBits);
 
     private final long workerIdShift = sequenceBits;
     private final long datacenterIdShift = sequenceBits + workerIdBits;

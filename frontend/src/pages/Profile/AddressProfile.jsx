@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../../services/api';
-import { useParams } from 'react-router-dom';
+import { mockUser, mockAddresses } from '../../utils/mockData';
 import Sidebar from '../../components/Sidebar';
 
 const AddressesPage = () => {
@@ -26,25 +25,12 @@ const AddressesPage = () => {
 
   // Fetch user data và addresses
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        if (userId) {
-          // Fetch user info
-          const userRes = await api.get(`/users/${userId}`);
-          setUser(userRes.data);
-
-          // Fetch addresses
-          const addressRes = await api.get(`/address/${userId}`);
-          setAddresses(addressRes.data);
-          console.log('Addresses loaded:', addressRes.data);
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-        setMessage({ type: 'error', text: 'Failed to load data' });
-      }
-    };
-
-    fetchData();
+    setLoading(true);
+    setTimeout(() => {
+      setUser(mockUser);
+      setAddresses(mockAddresses);
+      setLoading(false);
+    }, 300);
   }, [userId]);
 
   // Handle input change
@@ -80,88 +66,61 @@ const AddressesPage = () => {
   };
 
   // Handle Save (Create or Update)
-  const handleSave = async () => {
-    try {
-      setLoading(true);
-      setMessage({ type: '', text: '' });
+  const handleSave = () => {
+    setLoading(true);
+    setMessage({ type: '', text: '' });
 
-      // Validate
-      if (!formData.fullname.trim() || !formData.phone.trim()) {
-        setMessage({ type: 'error', text: 'Please fill in all required fields' });
-        setLoading(false);
-        return;
-      }
+    // Validate
+    if (!formData.fullname.trim() || !formData.phone.trim()) {
+      setMessage({ type: 'error', text: 'Please fill in all required fields' });
+      setLoading(false);
+      return;
+    }
 
+    setTimeout(() => {
       if (editingId) {
         // UPDATE
-        const response = await api.put(`/address/${editingId}?userId=${userId}`, formData);
-        setAddresses(addresses.map(addr => addr.id === editingId ? response.data : addr));
-        setMessage({ type: 'success', text: 'Address updated successfully' });
+        setAddresses(addresses.map(addr => addr.id === editingId ? { ...formData, id: editingId } : addr));
+        setMessage({ type: 'success', text: 'Address updated successfully (mock)' });
       } else {
         // CREATE
-        const response = await api.post(`/address/${userId}`, formData);
-        setAddresses([...addresses, response.data]);
-        setMessage({ type: 'success', text: 'Address added successfully' });
+        setAddresses([...addresses, { ...formData, id: Date.now() }]);
+        setMessage({ type: 'success', text: 'Address added successfully (mock)' });
       }
-
       setShowForm(false);
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-    } catch (error) {
-      console.error('Error saving address:', error);
-      setMessage({ type: 'error', text: error.response?.data?.error || 'Failed to save address' });
-    } finally {
       setLoading(false);
-    }
+    }, 500);
   };
 
   // Handle Delete
-  const handleDelete = async (addressId) => {
+  const handleDelete = (addressId) => {
     if (window.confirm('Are you sure you want to delete this address?')) {
-      try {
-        setLoading(true);
-        await api.delete(`/address/${addressId}?userId=${userId}`);
+      setLoading(true);
+      setTimeout(() => {
         setAddresses(addresses.filter(addr => addr.id !== addressId));
-        setMessage({ type: 'success', text: 'Address deleted successfully' });
+        setMessage({ type: 'success', text: 'Address deleted successfully (mock)' });
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-      } catch (error) {
-        console.error('Error deleting address:', error);
-        setMessage({ type: 'error', text: 'Failed to delete address' });
-      } finally {
         setLoading(false);
-      }
+      }, 300);
     }
   };
 
   // ✅ Handle Set Address as Default
-  const handleSetDefault = async (addressId) => {
-    try {
-      setLoading(true);
+  const handleSetDefault = (addressId) => {
+    setLoading(true);
+    setTimeout(() => {
       setMessage({ type: '', text: '' });
-
-      const selectedAddress = addresses.find(addr => addr.id === addressId);
-      if (!selectedAddress) return;
-
-      // Update the selected address to be default
-      await api.put(
-        `/address/${addressId}?userId=${userId}`,
-        {
-          ...selectedAddress,
-          isDefault: true
-        }
-      );
-
-      // Fetch fresh data to update all addresses
-      const response = await api.get(`/address/${userId}`);
-      setAddresses(response.data);
-      setMessage({ type: 'success', text: 'Default address updated' });
+      const updatedAddresses = addresses.map(addr => ({
+        ...addr,
+        isDefault: addr.id === addressId
+      }));
+      setAddresses(updatedAddresses);
+      setMessage({ type: 'success', text: 'Default address updated (mock)' });
       setSelectedAddressId(null);
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-    } catch (error) {
-      console.error('Error updating default address:', error);
-      setMessage({ type: 'error', text: 'Failed to update default address' });
-    } finally {
       setLoading(false);
-    }
+    }, 300);
   };
 
   const getAddressIcon = (label) => {
@@ -170,11 +129,11 @@ const AddressesPage = () => {
   };
 
   return (
-    <div className="bg-[#f9fafb] min-h-screen py-10 font-sans text-gray-800">
-      <div className="container mx-auto px-4 max-w-6xl flex flex-col md:flex-row gap-10">
+    <div className="bg-[#FDF3E9] min-h-screen p-8 space-y-8 font-sans text-gray-800">
+      <div className="flex gap-8 items-start">
         <Sidebar user={user} fullname={user?.fullname} />
 
-        <main className="w-full md:w-3/4">
+        <main className="flex-1 space-y-8 min-w-0">
           {/* Header Area */}
           <div className="flex justify-between items-center mb-8">
             <div>

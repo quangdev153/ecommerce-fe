@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../services/api'; // Giữ lại cấu hình API của bạn
+import { mockShop, mockProducts } from '../../utils/mockData';
 import { useParams } from 'react-router-dom';
 import Footer from '../../components/Footer';
 
@@ -16,51 +16,29 @@ const ShopPage = () => {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    const fetchShop = async () =>{
-        try{
-            setLoading(true);
-            const response = await api.get(`shops/${shopId}`);
-            setShop(response.data);
-            console.log('Shop data:', response.data);
-        } catch (error) {
-            console.error('Error fetching shop data:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-    fetchShop();
+    setLoading(true);
+    setTimeout(() => {
+        setShop(mockShop);
+        setLoading(false);
+    }, 200);
   }, [shopId]);
 
   useEffect(() => {
-    const fetchCategories = async (shopId) => {
-        try {
-            const response = await api.get(`shops/categories/${shopId}`);
-            setCategories(response.data);
-        } catch (error) {
-            console.error('Error fetching categories:', error);
-        }
-    };
-    fetchCategories(shopId);
+    setCategories([
+      { id: 1, categoryName: 'All Products', count: 120 },
+      { id: 2, categoryName: 'Electronics', count: 45 },
+      { id: 3, categoryName: 'Clothing', count: 60 },
+      { id: 4, categoryName: 'Accessories', count: 15 }
+    ]);
   }, [shopId]);
 
   // Fetch products by shopId
   useEffect(() => {
-    const fetchProducts = async () => {
-        try {
-            setLoading(true);
-            const response = await api.get(`shops/${shopId}/products`);
-            setProducts(response.data);
-            console.log('Products loaded:', response.data);
-        } catch (error) {
-            console.error('Error fetching products:', error);
-            setProducts([]);
-        } finally {
-            setLoading(false);
-        }
-    };
-    if (shopId) {
-        fetchProducts();
-    }
+    setLoading(true);
+    setTimeout(() => {
+        setProducts(mockProducts);
+        setLoading(false);
+    }, 400);
   }, [shopId]);
 
   return (

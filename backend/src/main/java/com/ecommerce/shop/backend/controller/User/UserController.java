@@ -1,61 +1,60 @@
 package com.ecommerce.shop.backend.controller.User;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ecommerce.shop.backend.dto.request.UpdateUserRequest;
-import com.ecommerce.shop.backend.dto.response.UserResponse;
-import com.ecommerce.shop.backend.entity.User;
-import com.ecommerce.shop.backend.repository.User.UserRepository;
-import com.ecommerce.shop.backend.service.AuthService;
+import com.ecommerce.shop.backend.dto.ApiResponse;
+import com.ecommerce.shop.backend.dto.AuthDTO;
+import com.ecommerce.shop.backend.dto.UserDTO;
+import com.ecommerce.shop.backend.service.User.UserService;
+import com.ecommerce.shop.backend.utils.CookieUtil;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/users")
-@CrossOrigin(origins = "http://localhost:5173")
 @RequiredArgsConstructor
+@RequestMapping("/api/users")
 public class UserController {
+    private final UserService userService;
 
-    private final UserRepository userRepository;
-    private final AuthService authService;
-
-    @GetMapping("/{userId}")
-    public ResponseEntity<?> getUserById(@PathVariable Long userId) {
-        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-        UserResponse userResponse = new UserResponse();
-        userResponse.setId(user.getId());
-        userResponse.setFullname(user.getFullname());
-        userResponse.setEmail(user.getEmail());
-        userResponse.setPhone(user.getPhone());
-        userResponse.setAvatar(user.getAvatar());
-        userResponse.setBirthday(user.getBirthday());
-        userResponse.setGender(user.getGender());
-        return ResponseEntity.ok(userResponse);
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<AuthDTO>> login(@RequestBody UserDTO request) {
+        AuthDTO data = userService.login(request);
+        ResponseCookie accessCookie = CookieUtil.responseCookie("Qshop_token", data.getToken(), 60 * 60);
+        ResponseCookie refreshCookie = CookieUtil.responseCookie("Qshop_refresh_token", data.getRefreshToken(),
+                60 * 60 * 24 * 30);
+        data.setToken(null);
+        data.setRefreshToken(null);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body(ApiResponse.success(data, "login-success"));
     }
 
-    @PutMapping("/{userId}")
-    public ResponseEntity<?> updateProfile(@PathVariable Long userId, @Valid @RequestBody UpdateUserRequest request) {
-        try {
-            UserResponse response = authService.updateProfile(userId, request);
-            return ResponseEntity.ok(response);
-        } catch (RuntimeException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            error.put("message", "Update profile failed");
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        }
+    @PostMapping("/register")
+    public ApiResponse<Void> register(@RequestBody UserDTO request) {
+        userService.register(request);
+        return ApiResponse.success(null, "register-success");
     }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<AuthDTO>> refreshToken(@CookieValue("Qshop_refresh_token") String refresh) {
+        AuthDTO data = userService.refreshToken(refresh);
+        ResponseCookie accessCookie = CookieUtil.responseCookie("Qshop_token", data.getToken(), 60 * 60);
+        ResponseCookie refreshCookie = CookieUtil.responseCookie("Qshop_refresh_token", data.getRefreshToken(),
+                60 * 60 * 24 * 30);
+        data.setToken(null);
+        data.setRefreshToken(null);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body(ApiResponse.success(data, "refesh-token-success"));
+    }
+
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../services/api';
+import { mockProducts } from '../../utils/mockData';
 
 const ProductPage = () => {
   // --- STATES ---
@@ -20,43 +20,33 @@ const ProductPage = () => {
 
   // 1. LẤY DANH SÁCH CATEGORIES (Chỉ chạy 1 lần khi mở trang)
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await api.get('/products/categories');
-        console.log(response.data);
-        setCategories(response.data);
-      } catch (error) {
-        console.error("Lỗi lấy danh mục:", error);
+    // Extract unique categories from mock products
+    const uniqueCategories = [];
+    const catMap = new Map();
+    for (const item of mockProducts) {
+      if (item.category && !catMap.has(item.category.categoryName)) {
+        catMap.set(item.category.categoryName, true);
+        uniqueCategories.push({ id: uniqueCategories.length + 1, categoryName: item.category.categoryName });
       }
-    };
-    fetchCategories();
+    }
+    setCategories(uniqueCategories);
   }, []);
 
   // 2. GỌI API LẤY SẢN PHẨM (Chạy khi load trang HOẶC khi category thay đổi)
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-        const url = selectedCategory 
-          ? `/products?categoryId=${encodeURIComponent(selectedCategory.id)}`
-          : `/products/daily-discover`; 
-          
-        console.log("Frontend đang gọi API:", url); 
-        const response = await api.get(url);
-        const newData = response.data;
-        setProducts(newData); 
-        
-        // VÀ LỌC NGAY LẬP TỨC để đưa vào filteredProducts
-        const initialFiltered = newData.filter(product => product.price <= maxPrice);
-        setFilteredProducts(initialFiltered);
-        setCurrentPage(1);
-      } catch (error) {
-        console.error("Lỗi gọi API Products:", error);
-      } finally {
-        setLoading(false);
+    setLoading(true);
+    setTimeout(() => {
+      let newData = mockProducts;
+      if (selectedCategory) {
+        newData = mockProducts.filter(p => p.category?.categoryName === selectedCategory.categoryName);
       }
-    };
-    fetchProducts();
+      setProducts(newData);
+      
+      const initialFiltered = newData.filter(product => product.price <= maxPrice);
+      setFilteredProducts(initialFiltered);
+      setCurrentPage(1);
+      setLoading(false);
+    }, 300);
   }, [selectedCategory]); 
 
   // 3. LỌC THEO GIÁ RIÊNG BIỆT (Chỉ chạy khi kéo thanh giá)

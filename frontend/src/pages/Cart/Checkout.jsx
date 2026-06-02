@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom'; // Thêm useNavigate
-import api from '../../services/api';
+import { mockCartItems, mockAddresses } from '../../utils/mockData';
 
 const CheckoutPage = () => {
     // States để xử lý UI tương tác
@@ -19,28 +19,28 @@ const CheckoutPage = () => {
     const [subtotal, setSubtotal] = useState(0);
 
     useEffect(() => {
-        const fetchCartItems = async () => {
-            try {
-                if (userId) {
-                    const response = await api.get(`/cart/${userId}`);
-                    setCartItems(response.data || []);
+        setLoading(true);
+        setTimeout(() => {
+            // Display items from mock data
+            const displayItems = mockCartItems.map(item => ({
+                id: item.id,
+                productId: item.product.id,
+                productName: item.product.name,
+                productPrice: item.product.price,
+                productImage: item.product.image,
+                quantity: item.quantity,
+                selectedOptions: item.selectedOptions
+            }));
+            setCartItems(displayItems);
 
-                    const resAddress = await api.get(`/address/default/${userId}`)
-                    setAddress(resAddress.data || {});
+            // Use first address as default for mock
+            setAddress(mockAddresses[0] || {});
 
-                    const subtotal = response.data.reduce((total, item) => total + item.productPrice * item.quantity, 0);
-                    setSubtotal(subtotal);
-                } else {
-                    setCartItems([]);
-                }
-            } catch (error) {
-                console.error('Error fetching cart items:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchCartItems();
+            const subtotalMock = displayItems.reduce((total, item) => total + item.productPrice * item.quantity, 0);
+            setSubtotal(subtotalMock);
+            
+            setLoading(false);
+        }, 300);
     }, [userId]);
 
     const formatVariantOptions = (optionsString) => {
@@ -64,7 +64,7 @@ const CheckoutPage = () => {
     const orderTotal = (subtotal + shippingFee + tax).toFixed(2);
 
     // HÀM XỬ LÝ LƯU ĐƠN HÀNG (handleSave)
-    const handlePlaceOrder = async () => {
+    const handlePlaceOrder = () => {
         if (isSubmitting) return;
 
         if (cartItems.length === 0) {
@@ -74,54 +74,12 @@ const CheckoutPage = () => {
 
         setIsSubmitting(true);
 
-        const shippingMethodMap = { standard: 'STANDARD', express: 'EXPRESS' };
-        const paymentMethodMap = { credit: 'CREDIT_CARD', ewallet: 'E_WALLET', cod: 'COD' };
-
-        const orderPayload = {
-            userId: userId,
-            items: cartItems.map(item => ({
-                productId: item.productId,
-                productName: item.productName,
-                quantity: item.quantity,
-                price: item.productPrice,
-                options: item.selectedOptions
-            })),
-            shippingAddress: {
-                fullname: address.fullname,
-                phone: address.phone,
-                fullAddress: `${address.street}, ${address.district}, ${address.city}`,
-                postalCode: address.postalCode
-            },
-            shippingMethod: shippingMethodMap[shippingMethod],
-            shippingFee: shippingFee,
-            paymentMethod: paymentMethodMap[paymentMethod],
-            orderNote: orderNote,
-            totalAmount: parseFloat(orderTotal)
-        };
-
-        try {
-            // 2. Gửi request lên server (Thay đổi endpoint theo thực tế backend của bạn)
-            const response = await api.post(`/orders/${userId}`, orderPayload);
-
-            console.log("Order saved successfully:", response.data);
-
-            // 3. Xử lý sau khi thành công (Ví dụ: Chuyển sang trang Order Success)
-            // Nếu dùng E-Wallet, bạn có thể redirect tới link thanh toán của VNPay/Momo trả về từ backend
-            // if (paymentMethod === 'ewallet' && response.data.paymentUrl) {
-            //     window.location.href = response.data.paymentUrl;
-            // } else {
-            //     
-            // }
-
+        setTimeout(() => {
+            console.log("Order saved successfully (mock)");
             alert("Order placed successfully!");
-            navigate(`/order-success/${response.data[0].orderId}`); // Chuyển hướng tới trang thành công với orderId
-
-        } catch (error) {
-            console.error("Error saving order:", error);
-            alert("Failed to place order. Please try again.");
-        } finally {
+            navigate(`/order-success/MOCK-123`); 
             setIsSubmitting(false);
-        }
+        }, 800);
     };
 
     if (loading) {

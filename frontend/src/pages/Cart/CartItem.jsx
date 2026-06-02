@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 
-import api from '../../services/api';
+import { mockCartItems, mockProducts } from '../../utils/mockData';
 import { useCart } from '../../context/CartContext';
 
 const CartPage = () => {
@@ -20,22 +20,21 @@ const CartPage = () => {
   })();
 
   useEffect(() => {
-    const fetchCartItems = async () => {
-      try {
-        if (resolvedUserId) {
-          const response = await api.get(`/cart/${resolvedUserId}`);
-          setCartItems(response.data || []);
-        } else {
-          setCartItems([]);
-        }
-      } catch (error) {
-        console.error('Error fetching cart items:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCartItems();
+    setLoading(true);
+    setTimeout(() => {
+      // Create cart display items from mockCartItems
+      const displayItems = mockCartItems.map(item => ({
+        id: item.id,
+        productId: item.product.id,
+        productName: item.product.name,
+        productPrice: item.product.price,
+        productImage: item.product.image,
+        quantity: item.quantity,
+        selectedOptions: item.selectedOptions
+      }));
+      setCartItems(displayItems);
+      setLoading(false);
+    }, 300);
   }, [resolvedUserId]);
 
   // Calculate totals
@@ -44,34 +43,18 @@ const CartPage = () => {
   const tax = subtotal * 0.08; // 8% tax
   const total = subtotal + shipping + tax;
 
-  const updateQuantity = async (id, newQty) => {
+  const updateQuantity = (id, newQty) => {
     if (newQty <= 0) return;
     setCartItems(cartItems.map(item =>
       item.id === id ? { ...item, quantity: newQty } : item
     ));
-    try {
-      if (resolvedUserId) {
-        await api.put(`/cart/${resolvedUserId}/items/${id}`, {
-          quantity: newQty
-        });
-        refreshCartCount();
-      }
-    } catch (error) {
-      console.error('Error updating quantity in database:', error);
-    }
+    refreshCartCount();
   };
 
   // Remove item
-  const removeItem = async (id) => {
-    try {
-      if (resolvedUserId) {
-        await api.delete(`/cart/${resolvedUserId}/items/${id}`);
-        setCartItems(cartItems.filter(item => item.id !== id));
-        refreshCartCount();
-      }
-    } catch (error) {
-      console.error('Error removing cart item:', error);
-    }
+  const removeItem = (id) => {
+    setCartItems(cartItems.filter(item => item.id !== id));
+    refreshCartCount();
   };
 
   return (

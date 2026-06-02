@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import { mockProducts } from '../../utils/mockData';
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext'; // 1. Import hook
 import { useCart } from '../../context/CartContext';
@@ -25,90 +25,33 @@ const ProductDetail = () => {
 
 
   useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const response = await api.get(`products/${id}`);
-        setProduct(response.data);
-
-        if (response.data.variants || response.data.variant_options) {
-          let vData = {};
-          // Hỗ trợ cả 2 tên trường variants hoặc variant_options
-          const variantRaw = response.data.variants || response.data.variant_options;
-
-          if (typeof variantRaw === 'string') {
-            try {
-              vData = JSON.parse(variantRaw);
-            } catch (e) {
-              console.error("Lỗi parse variants JSON:", e);
-            }
-          } else if (typeof variantRaw === 'object') {
-            vData = variantRaw;
-          }
-
-          setParsedVariants(vData);
-
-          const initialSelections = {};
-          Object.keys(vData).forEach(key => {
-            if (Array.isArray(vData[key]) && vData[key].length > 0) {
-              initialSelections[key] = vData[key][0];
-            }
-          });
-          setSelectedVariants(initialSelections);
+    const fetchProduct = () => {
+      setLoading(true);
+      setTimeout(() => {
+        const found = mockProducts.find(p => p.id === parseInt(id));
+        if (found) {
+          setProduct(found);
+          const related = mockProducts.filter(p => p.id !== parseInt(id)).slice(0, 4);
+          setRelatedProducts(related);
+        } else {
+          setError('Product not found');
         }
-
-        // Fetch related products from backend
-        if (response.data.category && response.data.category.id) {
-          try {
-            const relatedRes = await api.get(`products?categoryId=${response.data.category.id}`);
-            const related = relatedRes.data.filter(p => p.id !== id).slice(0, 4);
-            setRelatedProducts(related);
-          } catch (err) {
-            console.error("Lỗi lấy sản phẩm liên quan:", err);
-          }
-        }
-
-      } catch (error) {
-        console.error("Lỗi lấy dữ liệu:", error);
-        setError(error.message || 'Failed to load product');
-      } finally {
         setLoading(false);
-      }
+      }, 300);
     };
 
     if (id) fetchProduct();
   }, [id]);
 
-  const handleAddToCart = async () => {
-    if (!currentUserId) {
-      setMessage({ type: 'error', text: 'Please login first' });
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-      return;
-    }
-
-    try {
-      setAddingToCart(true);
-      setMessage({ type: '', text: '' });
-
-      const cartItemData = {
-        productId: product.id,
-        quantity: quantity,
-        selectedOptions: Object.keys(selectedVariants).length > 0 ? JSON.stringify(selectedVariants) : null
-      };
-
-      await api.post(`/cart/${currentUserId}/items`, cartItemData);
+  const handleAddToCart = () => {
+    setAddingToCart(true);
+    setTimeout(() => {
       incrementCart();
       setMessage({ type: 'success', text: 'Added to cart successfully!' });
       setQuantity(1);
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-      setMessage({ type: 'error', text: error.response?.data?.error || 'Failed to add to cart' });
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-    } finally {
       setAddingToCart(false);
-    }
+    }, 500);
   };
 
   const handleSelectVariant = (category, option) => {

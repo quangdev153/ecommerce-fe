@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api from '../../services/api';
+import { mockUser, mockAddresses } from '../../utils/mockData';
 import { FaLock, FaShieldAlt } from 'react-icons/fa';
 import Sidebar from '../../components/Sidebar';
 
@@ -48,47 +48,25 @@ const EditProfile = () => {
 
   // Fetch user data từ API khi component mount hoặc userId thay đổi
   useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        if (userId) {
-          setUserLoading(true);
-          const response = await api.get(`/users/${userId}`);
-          setUser(response.data);
-          setSelectedGender(response.data?.gender || "FEMALE");
-          setFormData({
-            fullname: response.data?.fullname || "",
-            email: response.data?.email || "",
-            phone: response.data?.phone || "",
-            street: "",
-            city: "",
-            district: "",
-            birthday: formatDateForInput(response.data?.birthday) || "",
-            gender: response.data?.gender || "FEMALE"
-          });
-
-          console.log('User data loaded from API:', response.data);
-
-
-          const addressResponse = await api.get(`/address/default/${userId}`);
-          const defaultAddress = addressResponse.data;
-          console.log('Default address loaded from API:', defaultAddress);
-          setFormData(prev => ({
-            ...prev,
-            street: defaultAddress?.street || "",
-            city: defaultAddress?.city || "",
-            district: defaultAddress?.district || ""
-          }));
-        }
-      } catch (error) {
-        console.error('Error fetching user:', error);
-        // Nếu API fail, vẫn sử dụng dữ liệu từ localStorage
-      } finally {
-        setUserLoading(false);
-      }
-    };
-
     if (userId) {
-      fetchUserData();
+      setUserLoading(true);
+      setTimeout(() => {
+        const mUser = mockUser;
+        const mAddress = mockAddresses.find(a => a.isDefault) || mockAddresses[0];
+        setUser(mUser);
+        setSelectedGender(mUser.gender || "FEMALE");
+        setFormData({
+          fullname: mUser.fullname || "",
+          email: mUser.email || "",
+          phone: mUser.phone || "",
+          street: mAddress?.addressLine1 || "",
+          city: mAddress?.city || "San Francisco",
+          district: mAddress?.addressLine2 || "",
+          birthday: formatDateForInput(mUser.joinDate) || "",
+          gender: mUser.gender || "FEMALE"
+        });
+        setUserLoading(false);
+      }, 300);
     }
   }, [userId]);
 
@@ -112,106 +90,38 @@ const EditProfile = () => {
   };
 
   // Handle save
-  const handleSave = async () => {
-    try {
-      setLoading(true);
-      setMessage({ type: '', text: '' });
+  const handleSave = () => {
+    setLoading(true);
+    setMessage({ type: '', text: '' });
 
-      // Validate required fields
-      if (!formData.fullname.trim()) {
-        setMessage({ type: 'error', text: 'Tên không được để trống' });
-        setLoading(false);
-        return;
-      }
-      if (!formData.email.trim()) {
-        setMessage({ type: 'error', text: 'Email không được để trống' });
-        setLoading(false);
-        return;
-      }
-      if (!formData.phone.trim()) {
-        setMessage({ type: 'error', text: 'Số điện thoại không được để trống' });
-        setLoading(false);
-        return;
-      }
-      if (!formData.street.trim()) {
-        setMessage({ type: 'error', text: 'Địa chỉ không được để trống' });
-        setLoading(false);
-        return;
-      }
-      if (!formData.city.trim()) {
-        setMessage({ type: 'error', text: 'Thành phố không được để trống' });
-        setLoading(false);
-        return;
-      }
-      if (!formData.district.trim()) {
-        setMessage({ type: 'error', text: 'Quận không được để trống' });
-        setLoading(false);
-        return;
-      }
+    // Validate required fields
+    if (!formData.fullname.trim() || !formData.email.trim() || !formData.phone.trim() || !formData.street.trim() || !formData.city.trim() || !formData.district.trim()) {
+      setMessage({ type: 'error', text: 'Vui lòng điền đầy đủ thông tin' });
+      setLoading(false);
+      return;
+    }
 
-      // Call API to update profile
-      const response = await api.put(`/users/${userId}`, {
-        fullname: formData.fullname,
-        email: formData.email,
-        phone: formData.phone,
-        birthday: formData.birthday ? new Date(formData.birthday).toISOString() : null,
-        gender: formData.gender
-      });
-
-      //Call API to update address
-      const addressResponse = await api.put(`/address/default/${userId}`, {
-        street: formData.street,
-        city: formData.city,
-        district: formData.district,
-        isDefault: true,
-        fullname: formData.fullname,
-        phone: formData.phone,
-        postalCode: "00000"
-      });
-
-      // ✅ FIX: Update state từ API response (dữ liệu server trả về)
-      setUser(response.data);
-      setFormData({
-        fullname: response.data?.fullname || "",
-        email: response.data?.email || "",
-        phone: response.data?.phone || "",
-        street: addressResponse.street,
-        city: addressResponse.city,
-        district: addressResponse.district,
-        birthday: formatDateForInput(response.data?.birthday) || "",
-        gender: response.data?.gender || "FEMALE"
-      });
-
-      // Update localStorage with fresh data from API
-      localStorage.setItem('user', JSON.stringify(response.data));
-
+    setTimeout(() => {
       setMessage({
         type: 'success',
-        text: 'Cập nhật hồ sơ thành công!'
+        text: 'Cập nhật hồ sơ thành công (Mock)!'
       });
       setTimeout(() => {
         navigate(`/profile/${userId}`);
         setMessage({ type: '', text: '' });
       }, 2000);
-
-    } catch (error) {
-      console.error('Error updating profile:', error);
-      setMessage({
-        type: 'error',
-        text: error.response?.data?.error || 'Cập nhật hồ sơ thất bại. Vui lòng thử lại.'
-      });
-    } finally {
       setLoading(false);
-    }
+    }, 500);
   };
 
   return (
-    <div className="flex min-h-screen bg-[#FDF6E9] font-sans text-gray-800">
-      {/* Sidebar Component */}
-      <Sidebar user={user} fullname={formData.fullname} />
+    <div className="bg-[#FDF3E9] min-h-screen p-8 space-y-8 font-sans text-gray-800">
+      <div className="flex gap-8 items-start">
+        {/* Sidebar Component */}
+        <Sidebar user={user} fullname={formData.fullname} />
 
-      {/* Main Content */}
-      <main className="flex-1 p-10 max-w-5xl mx-auto">
+        {/* Main Content */}
+        <main className="flex-1 space-y-8 min-w-0">
         <header className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold mb-1">Edit Profile</h1>
@@ -429,6 +339,7 @@ const EditProfile = () => {
           </button>
         </div>
       </main>
+      </div>
 
       {/* Floating Button */}
       <button className="fixed bottom-10 right-10 bg-[#B22222] text-white w-14 h-14 rounded-2xl shadow-xl flex items-center justify-center text-xl hover:scale-105 transition transform">

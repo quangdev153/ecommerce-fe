@@ -1,6 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import { API_BASE_URL } from '../services/api';
-
+import { mockUser } from '../utils/mockData';
 // 1. Khởi tạo Context
 export const AuthContext = createContext();
 
@@ -18,33 +17,20 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true); 
 
   // Hàm tự động gọi lên Backend để kiểm tra cookie/token có hợp lệ không mỗi khi F5 trang
-  const checkAuthStatus = async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/me`, {
-        method: 'GET',
-        // credentials: 'include' BẮT BUỘC để React tự động đính kèm Cookie HttpOnly gửi lên Spring Boot
-        credentials: 'include', 
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-
-      if (response.ok) {
-        const userData = await response.json();
-        setUser(userData);
+  const checkAuthStatus = () => {
+    setLoading(true);
+    setTimeout(() => {
+      // Mock user is always logged in for now
+      const savedUser = localStorage.getItem('user');
+      if (savedUser) {
+        setUser(JSON.parse(savedUser));
         setIsLoggedIn(true);
       } else {
-        // Token hết hạn hoặc không hợp lệ
         setUser(null);
         setIsLoggedIn(false);
       }
-    } catch (error) {
-      console.error("Lỗi xác thực:", error);
-      setUser(null);
-      setIsLoggedIn(false);
-    } finally {
-      setLoading(false); // Hoàn thành việc kiểm tra
-    }
+      setLoading(false);
+    }, 300);
   };
 
   // Chạy 1 lần duy nhất khi app khởi động lại (người dùng F5 hoặc mở tab mới)
@@ -59,23 +45,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Hàm gọi khi user bấm nút Logout
-  const logout = async () => {
-    try {
-      // Gọi API để Spring Boot hủy Session/Cookie
-      await fetch(`${API_BASE_URL}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include'
-      });
-    } catch (error) {
-      console.error('Lỗi khi logout:', error);
-    }
-
+  const logout = () => {
     // Xoá cookie ở trình duyệt (nếu không dùng HttpOnly)
     document.cookie = 'token=; Max-Age=0; path=/;';
     
     // Clear state
     setUser(null);
     setIsLoggedIn(false);
+    localStorage.removeItem('user');
     
     // Điều hướng về trang chủ và ép reload để xóa sạch rác trong RAM
     window.location.href = '/login'; 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import api from '../../services/api';
+import { mockUser, mockAddresses } from '../../utils/mockData';
 import { FaWallet, FaTruck, FaBoxOpen, FaStar, FaUser, FaEdit, FaShoppingBag } from 'react-icons/fa';
 import Sidebar from '../../components/Sidebar';
 
@@ -159,46 +159,12 @@ const UserProfileDashboardPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        setLoading(true);
-
-        // Nếu có userId từ URL, gọi API
-        if (userId) {
-          const response = await api.get(`/users/${userId}`);
-          setUser(response.data);
-          console.log('User data from API:', response.data);
-
-          // Fetch default address
-          try {
-            const addressRes = await api.get(`/address/default/${userId}`);
-            setAddress(addressRes.data || null);
-            console.log('Default address from API:', addressRes.data);
-          } catch (err) {
-            console.error('Error fetching default address:', err);
-          }
-        } else {
-          const savedUser = localStorage.getItem('user');
-          if (savedUser) {
-            const userData = JSON.parse(savedUser);
-            setUser(userData);
-            console.log('User data from localStorage:', userData);
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching user data:', error);
-        // Fallback: lấy từ localStorage nếu API call thất bại
-        const savedUser = localStorage.getItem('user');
-        if (savedUser) {
-          const userData = JSON.parse(savedUser);
-          setUser(userData);
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUser();
+    setLoading(true);
+    setTimeout(() => {
+      setUser(mockUser);
+      setAddress(mockAddresses.find(a => a.isDefault) || mockAddresses[0]);
+      setLoading(false);
+    }, 300);
   }, [userId]);
 
   if (loading) {

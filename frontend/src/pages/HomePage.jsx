@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../services/api';
+import { mockProducts } from '../utils/mockData';
 import { Link } from 'react-router-dom';
 
 const HomePage = () => {
@@ -8,17 +8,12 @@ const HomePage = () => {
   const [carouselIndex, setCarouselIndex] = useState(0);
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const flashRes = await api.get('/products/flash-sale');
-        setFlashSale(flashRes.data);
-        const dailyRes = await api.get('/products/daily-discover');
-        setDailyDiscover(dailyRes.data);
-      } catch (error) {
-        console.error("Lỗi gọi API:", error);
-      }
-    };
-    fetchProducts();
+    // Simulated fetch delay
+    const timer = setTimeout(() => {
+      setFlashSale(mockProducts.slice(0, 5));
+      setDailyDiscover(mockProducts);
+    }, 300);
+    return () => clearTimeout(timer);
   }, []);
 
 

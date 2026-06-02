@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import api from '../../services/api';
 
 const STATUS_STEPS = [
   { key: 'PENDING',     label: 'Chờ xác nhận',  color: '#f59e0b' },
@@ -21,13 +20,16 @@ const SuccessPage = () => {
   ];
 
   useEffect(() => {
-    const fetchOrderDetails = async () => {
-      try {
-        const res = await api.get(`/orders/${orderId}`);
-        setOrder(res.data);
-      } catch (error) {
-        console.error("Error fetching order details:", error);
-      }
+    // Mock fetch order details
+    const fetchOrderDetails = () => {
+      setOrder({
+        id: orderId,
+        createdAt: new Date().toISOString(),
+        shippingMethod: 'STANDARD',
+        paymentMethod: 'CREDIT_CARD',
+        totalAmount: 1250,
+        status: 'PROCESSING'
+      });
     };
     
     if (orderId) {

@@ -1,6 +1,5 @@
 import React from 'react';
 import { FaUser, FaShoppingBag, FaEdit, FaWallet, FaRegCommentDots } from 'react-icons/fa';
-import { API_BASE_URL } from '../services/api'; // Đảm bảo đường dẫn này đúng với dự án của bạn
 
 const SidebarItem = ({ icon: Icon, label, active, red, onClick }) => (
   <div
@@ -18,16 +17,6 @@ const Sidebar = ({ user, fullname, setUser, setIsLoggedIn }) => {
 
   // 1. Hàm clearAuth bê nguyên từ mẫu sang để xử lý triệt để
   const clearAuth = async () => {
-    try {
-      // Gọi API logout để Backend (Spring Boot) xóa Session/Cookie HttpOnly
-      await fetch(`${API_BASE_URL}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include'
-      });
-    } catch (error) {
-      console.error('Logout API error:', error);
-    }
-
     // Xoá cookie token ở trình duyệt
     document.cookie = 'token=; Max-Age=0; path=/;';
 
@@ -80,14 +69,24 @@ const Sidebar = ({ user, fullname, setUser, setIsLoggedIn }) => {
           label="Addresses"
           active={window.location.pathname.includes('/addresses')}
         />
-        <SidebarItem icon={FaWallet} label="Payment Methods" />
+        <SidebarItem
+          onClick={() => (window.location.href = '/payment-methods/' + (user?.id || user?.userId || ""))}
+          icon={FaWallet}
+          label="Payment Methods"
+          active={window.location.pathname.includes('/payment-methods')}
+        />
         <SidebarItem
           onClick={() => (window.location.href = '/notifications/' + (user?.id || user?.userId || ""))}
           icon={FaWallet}
           label="Notifications"
           active={window.location.pathname.includes('/notifications')}
         />
-        <SidebarItem icon={FaEdit} label="Settings" />
+        <SidebarItem
+          onClick={() => (window.location.href = '/settings/' + (user?.id || user?.userId || ""))}
+          icon={FaEdit}
+          label="Settings"
+          active={window.location.pathname.includes('/settings')}
+        />
 
         <div className="pt-6 border-t border-gray-100">
           <SidebarItem onClick={handleLogout} icon={FaRegCommentDots} label="Logout" red />

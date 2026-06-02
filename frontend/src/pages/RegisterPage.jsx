@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../services/api';
 
 const RegisterPage = () => {
   // 1. CẬP NHẬT STATE: Bỏ 'address', thêm các trường chi tiết
@@ -91,7 +90,7 @@ const RegisterPage = () => {
     return newErrors;
   };
 
-  const handleRegister = async (e) => {
+  const handleRegister = (e) => {
     e.preventDefault();
     
     const newErrors = validateForm();
@@ -103,22 +102,8 @@ const RegisterPage = () => {
     setLoading(true);
     setSuccessMessage('');
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(errorData || 'Registration failed');
-      }
-
-      const data = await response.json();
-      console.log('Registration successful:', data);
+    setTimeout(() => {
+      console.log('Registration successful (Mock)', formData);
 
       setSuccessMessage('✅ Đăng ký thành công! Đang chuyển hướng tới trang đăng nhập...');
       
@@ -131,12 +116,8 @@ const RegisterPage = () => {
       setTimeout(() => {
         navigate('/login');
       }, 2000);
-    } catch (err) {
-      setErrors({ submit: err.message || 'Đăng ký thất bại, vui lòng thử lại' });
-      console.error('Registration error:', err);
-    } finally {
       setLoading(false);
-    }
+    }, 800);
   };
 
   return (
