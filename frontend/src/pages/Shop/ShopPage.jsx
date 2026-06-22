@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../services/api'; // Giữ lại cấu hình API của bạn
+import { mockShop, mockProducts } from '../../utils/mockData';
 import { useParams } from 'react-router-dom';
 import Footer from '../../components/Footer';
 
 const ShopPage = () => {
 
   const [shop, setShop] = useState(null);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('All Products');
   const [sortBy, setSortBy] = useState('Relevance');
@@ -15,31 +16,29 @@ const ShopPage = () => {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    const fetchShop = async () =>{
-        try{
-            setLoading(true);
-            const response = await api.get(`shops/${shopId}`);
-            setShop(response.data);
-            console.log('Shop data:', response.data);
-        } catch (error) {
-            console.error('Error fetching shop data:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-    fetchShop();
+    setLoading(true);
+    setTimeout(() => {
+        setShop(mockShop);
+        setLoading(false);
+    }, 200);
   }, [shopId]);
 
   useEffect(() => {
-    const fetchCategories = async (shopId) => {
-        try {
-            const response = await api.get(`shops/categories/${shopId}`);
-            setCategories(response.data);
-        } catch (error) {
-            console.error('Error fetching categories:', error);
-        }
-    };
-    fetchCategories(shopId);
+    setCategories([
+      { id: 1, categoryName: 'All Products', count: 120 },
+      { id: 2, categoryName: 'Electronics', count: 45 },
+      { id: 3, categoryName: 'Clothing', count: 60 },
+      { id: 4, categoryName: 'Accessories', count: 15 }
+    ]);
+  }, [shopId]);
+
+  // Fetch products by shopId
+  useEffect(() => {
+    setLoading(true);
+    setTimeout(() => {
+        setProducts(mockProducts);
+        setLoading(false);
+    }, 400);
   }, [shopId]);
 
   return (
@@ -158,7 +157,7 @@ const ShopPage = () => {
           {/* Tool bar (Sorting) */}
           <div className="flex flex-col sm:flex-row items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6">
             <p className="text-sm text-gray-500 mb-4 sm:mb-0">
-              Showing <span className="font-bold text-gray-900">{shop?.products?.length || 0}</span> results
+              Showing <span className="font-bold text-gray-900">{products?.length || 0}</span> results
             </p>
             <div className="flex items-center gap-3 text-sm">
               <span className="text-gray-500">Sort by:</span>
@@ -183,12 +182,13 @@ const ShopPage = () => {
             <div className="flex justify-center items-center h-64">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
             </div>
-          ) : shop?.products?.length === 0 ? (
+          ) : products?.length === 0 ? (
             <div className="text-center py-20 font-bold text-gray-400">Không có sản phẩm nào.</div>
           ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {shop?.products?.map((product) => (
-              <div key={product.id} className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-50 flex flex-col h-full relative group cursor-pointer">
+            {products?.map((product) => (
+              <Link key={product.id} to={`/products/${product.id}`} className="text-inherit no-underline">
+              <div className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-50 flex flex-col h-full relative group cursor-pointer">
                 
                 {/* Heart Button */}
                 <button className="absolute top-6 right-6 z-10 w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm text-gray-400 hover:text-red-500 transition-colors">
@@ -238,6 +238,7 @@ const ShopPage = () => {
                   </div>
                 </div>
               </div>
+              </Link>
             ))}
           </div>
           )}

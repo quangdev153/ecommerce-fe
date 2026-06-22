@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../services/api';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -10,50 +9,41 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
+  const handleLogin = (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email,
-          password: password,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Login failed');
+    setTimeout(() => {
+      if (password === '123456' && (email === 'admin@gmail.com' || email === 'seller@gmail.com')) {
+        const mockToken = 'mock_jwt_token_12345';
+        document.cookie = `token=${mockToken}; path=/; max-age=86400; SameSite=Lax`;
+        
+        if (rememberMe) {
+          document.cookie = `rememberEmail=${email}; path=/; max-age=2592000; SameSite=Lax`;
+        } else {
+          document.cookie = `rememberEmail=; path=/; max-age=0; SameSite=Lax`;
+        }
+        
+        // Import mockUser and mockSeller from mockData at the top
+        // But for now, we will just use a hardcoded object or fetch it from context/mockData
+        // Wait, LoginPage doesn't import mockUser/mockSeller. I will just do a quick require or dynamic import.
+        import('../utils/mockData').then((module) => {
+          const userObj = email === 'seller@gmail.com' ? module.mockSeller : module.mockUser;
+          localStorage.setItem('user', JSON.stringify(userObj));
+          
+          if (email === 'seller@gmail.com') {
+              navigate('/vendor');
+          } else {
+              navigate('/');
+          }
+          window.location.reload();
+        });
+      } else {
+        setError('Email hoặc password không chính xác (Mock: admin@gmail.com hoặc seller@gmail.com / 123456)');
       }
-
-      const data = await response.json();
-      console.log('Login successful:', data);
-
-      
-      localStorage.setItem('user', JSON.stringify(data));
-      localStorage.setItem('isLoggedIn', 'true');
-      if (data.token) {
-        localStorage.setItem('token', data.token);
-      }
-
-      if (rememberMe) {
-        localStorage.setItem('rememberEmail', email);
-      }
-
-      navigate('/');
-      window.location.reload(); 
-    } catch (err) {
-      setError(err.message || 'Email hoặc password không chính xác');
-      console.error('Login error:', err);
-    } finally {
       setLoading(false);
-    }
+    }, 800);
   };
 
   return (

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../services/api';
+import { mockProducts } from '../utils/mockData';
 import { Link } from 'react-router-dom';
 
 const HomePage = () => {
@@ -8,28 +8,23 @@ const HomePage = () => {
   const [carouselIndex, setCarouselIndex] = useState(0);
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const flashRes = await api.get('/products/flash-sale');
-        setFlashSale(flashRes.data);
-        const dailyRes = await api.get('/products/daily-discover');
-        setDailyDiscover(dailyRes.data);
-      } catch (error) {
-        console.error("Lỗi gọi API:", error);
-      }
-    };
-    fetchProducts();
+    // Simulated fetch delay
+    const timer = setTimeout(() => {
+      setFlashSale(mockProducts.slice(0, 5));
+      setDailyDiscover(mockProducts);
+    }, 300);
+    return () => clearTimeout(timer);
   }, []);
 
 
   // Auto-scroll carousel mỗi 2 giây
   useEffect(() => {
     if (dailyDiscover.length === 0) return;
-    
+
     const interval = setInterval(() => {
       setCarouselIndex(prev => (prev + 1) % dailyDiscover.length);
     }, 2000);
-    
+
     return () => clearInterval(interval);
   }, [dailyDiscover]);
 
@@ -43,18 +38,18 @@ const HomePage = () => {
   return (
     <div className="bg-[#fafafa] min-h-screen pb-8 md:pb-12">
       <div className="mx-auto px-4 md:px-6 pt-4 md:pt-6">
-        
+
         {/* ================= 1. HERO BANNER ================= */}
         <div className="relative mb-16 md:mb-20">
           {/* Box Banner */}
           <div className="bg-gradient-to-r from-gray-400 via-gray-500 to-gray-600 rounded-lg md:rounded-3xl min-h-[300px] sm:min-h-[350px] md:h-[450px] flex items-center justify-start p-6 sm:p-8 md:p-16 relative overflow-hidden shadow-md">
             {/* Overlay gradient */}
             <div className="absolute inset-0 bg-gradient-to-r from-gray-800/50 via-gray-700/40 to-transparent z-0"></div>
-            
+
             <div className="relative z-10 max-w-2xl text-white" >
               <h4 className="text-red-500 font-bold mb-3 md:mb-4 tracking-widest uppercase text-xs md:text-sm">Season Finale Sale</h4>
               <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-4 md:mb-6 leading-tight">
-                Upgrade Your <br/>
+                Upgrade Your <br />
                 <span className="text-red-500">Lifestyle</span>
               </h1>
               <p className="text-sm md:text-base mb-6 text-gray-100">Today</p>
@@ -109,46 +104,48 @@ const HomePage = () => {
             </div>
             <button className="text-red-500 font-bold hover:underline text-xs md:text-sm whitespace-nowrap">See All &gt;</button>
           </div>
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
             {flashSale.slice(0, 5).map(product => (
-              <div key={product.id} className="bg-white rounded-xl md:rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer relative overflow-hidden">
-                {product.discount > 0 && (
-                  <div className="absolute top-3 right-3 bg-red-500 text-white text-xs md:text-sm font-bold px-3 py-1.5 rounded-full z-10 shadow-md">
-                    -{product.discount}%
-                  </div>
-                )}
-                
-                <div className="bg-gradient-to-br from-gray-100 to-gray-200 h-40 sm:h-44 md:h-56 w-full flex items-center justify-center overflow-hidden bg-cover bg-center group-hover:scale-105 transition-transform duration-500">
-                  {product.image ? (
-                    <img 
-                      src={product.image} 
-                      alt={product.name} 
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-gray-400 text-sm">No Image</span>
+              <Link to={`/products/${product.id}`}>
+                <div key={product.id} className="bg-white rounded-xl md:rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer relative overflow-hidden">
+                  {product.discount > 0 && (
+                    <div className="absolute top-3 right-3 bg-red-500 text-white text-xs md:text-sm font-bold px-3 py-1.5 rounded-full z-10 shadow-md">
+                      -{product.discount}%
+                    </div>
                   )}
-                </div>
-                
-                <div className="p-3 md:p-4">
-                  <h3 className="font-bold text-gray-800 text-sm md:text-base truncate mb-2 line-clamp-2 h-10 md:h-12">{product.name}</h3>
-                  
-                  <div className="flex items-baseline gap-2 mb-3">
-                    <span className="text-red-500 font-black text-lg md:text-2xl">${calculateFinalPrice(product.price, product.discount)}</span>
-                    {product.discount > 0 && (
-                      <span className="text-gray-400 line-through text-xs md:text-sm">${Number(product.price).toFixed(2)}</span>
+
+                  <div className="bg-gradient-to-br from-gray-100 to-gray-200 h-40 sm:h-44 md:h-56 w-full flex items-center justify-center overflow-hidden bg-cover bg-center group-hover:scale-105 transition-transform duration-500">
+                    {product.image ? (
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-gray-400 text-sm">No Image</span>
                     )}
                   </div>
-                  
-                  <div className="space-y-2">
-                    <div className="w-full bg-gray-200 rounded-full h-1.5 md:h-2 overflow-hidden">
-                      <div className="bg-red-500 h-full rounded-full w-[75%] transition-all"></div>
+
+                  <div className="p-3 md:p-4">
+                    <h3 className="font-bold text-gray-800 text-sm md:text-base truncate mb-2 line-clamp-2 h-10 md:h-12">{product.name}</h3>
+
+                    <div className="flex items-baseline gap-2 mb-3">
+                      <span className="text-red-500 font-black text-lg md:text-2xl">${calculateFinalPrice(product.price, product.discount)}</span>
+                      {product.discount > 0 && (
+                        <span className="text-gray-400 line-through text-xs md:text-sm">${Number(product.price).toFixed(2)}</span>
+                      )}
                     </div>
-                    <p className="text-gray-500 text-xs md:text-sm font-medium">75% Sold Out</p>
+
+                    <div className="space-y-2">
+                      <div className="w-full bg-gray-200 rounded-full h-1.5 md:h-2 overflow-hidden">
+                        <div className="bg-red-500 h-full rounded-full w-[75%] transition-all"></div>
+                      </div>
+                      <p className="text-gray-500 text-xs md:text-sm font-medium">75% Sold Out</p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -183,9 +180,9 @@ const HomePage = () => {
             <h2 className="text-lg md:text-2xl font-black text-gray-800 whitespace-nowrap">Daily Discover</h2>
             <div className="h-px bg-gray-200 w-full"></div>
           </div>
-          
+
           <div className="relative overflow-hidden">
-            <div 
+            <div
               className="flex transition-transform duration-500 ease-out"
               style={{
                 transform: `translateX(-${carouselIndex * (100 / 5)}%)`
@@ -194,27 +191,27 @@ const HomePage = () => {
               {dailyDiscover.map((product) => (
                 <div key={product.id} className="flex-shrink-0 w-1/5 px-2 md:px-3">
                   <div className="bg-white rounded-xl md:rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer h-full">
-                     <div className="bg-gradient-to-br from-gray-100 to-gray-200 h-40 sm:h-44 md:h-48 w-full flex items-center justify-center overflow-hidden bg-cover bg-center group-hover:scale-105 transition-transform duration-500">
-                       {product.image ? (
-                         <img 
-                           src={product.image} 
-                           alt={product.name} 
-                           className="w-full h-full object-cover"
-                         />
-                       ) : (
-                         <span className="text-gray-400 text-sm">No Image</span>
-                       )}
-                     </div>
-                     
-                     <div className="p-3 md:p-4">
-                       <span className="text-gray-500 text-xs md:text-sm font-semibold uppercase tracking-wide">{product.category?.categoryName || 'Fashion'}</span>
-                       <h3 className="font-bold text-gray-800 text-sm md:text-base mt-1 line-clamp-2 h-10 md:h-12">{product.name}</h3>
-                       
-                       <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                         <span className="text-red-500 font-black text-lg md:text-xl">${product.price}</span>
-                         <span className="text-gray-400 text-xs md:text-sm font-medium">12k Sold</span>
-                       </div>
-                     </div>
+                    <div className="bg-gradient-to-br from-gray-100 to-gray-200 h-40 sm:h-44 md:h-48 w-full flex items-center justify-center overflow-hidden bg-cover bg-center group-hover:scale-105 transition-transform duration-500">
+                      {product.image ? (
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-gray-400 text-sm">No Image</span>
+                      )}
+                    </div>
+
+                    <div className="p-3 md:p-4">
+                      <span className="text-gray-500 text-xs md:text-sm font-semibold uppercase tracking-wide">{product.category?.categoryName || 'Fashion'}</span>
+                      <h3 className="font-bold text-gray-800 text-sm md:text-base mt-1 line-clamp-2 h-10 md:h-12">{product.name}</h3>
+
+                      <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                        <span className="text-red-500 font-black text-lg md:text-xl">${product.price}</span>
+                        <span className="text-gray-400 text-xs md:text-sm font-medium">12k Sold</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -227,17 +224,16 @@ const HomePage = () => {
               <button
                 key={idx}
                 onClick={() => setCarouselIndex(idx)}
-                className={`h-2 rounded-full transition-all ${
-                  carouselIndex === idx ? 'bg-red-500 w-6' : 'bg-gray-300 w-2'
-                }`}
+                className={`h-2 rounded-full transition-all ${carouselIndex === idx ? 'bg-red-500 w-6' : 'bg-gray-300 w-2'
+                  }`}
               />
             ))}
           </div>
-          
+
           <div className="text-center mt-8 md:mt-10">
-              <Link to={"/products"} className="border-2 border-red-200 text-red-500 px-6 md:px-8 py-2.5 md:py-3 rounded-full font-bold hover:bg-red-50 hover:border-red-500 transition shadow-sm text-sm whitespace-nowrap">
-                  Load More Products
-              </Link>
+            <Link to={"/products"} className="border-2 border-red-200 text-red-500 px-6 md:px-8 py-2.5 md:py-3 rounded-full font-bold hover:bg-red-50 hover:border-red-500 transition shadow-sm text-sm whitespace-nowrap">
+              Load More Products
+            </Link>
           </div>
         </div>
 
