@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
     FiGrid, FiPackage, FiShoppingCart, FiStar, FiPieChart, FiUsers, FiSettings,
-    FiHome, FiCreditCard, FiTruck, FiBell, FiChevronRight, FiInfo, FiEdit2
-, FiLogOut } from 'react-icons/fi';
+    FiHome, FiCreditCard, FiTruck, FiBell, FiChevronRight, FiInfo, FiEdit2, FiLogOut, FiUser
+} from 'react-icons/fi';
 
 const VendorSettings = () => {
     const location = useLocation();

@@ -121,139 +121,143 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-orange-50 flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center px-4 py-8 font-sans text-[#2D261E]">
       <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
         
-        {/* Left Side - Banner (Giữ nguyên) */}
+        {/* Left Side - Banner */}
         <div className="hidden lg:block">
           <div className="mb-8">
-            <div className="inline-block bg-orange-500 rounded-lg p-3 mb-4">
-              <span className="text-2xl">🛍️</span>
+            <div className="inline-flex items-center gap-3 bg-[#1B4D3E] text-amber-200 rounded-2xl px-5 py-3 mb-4 shadow-md">
+              <span className="text-2xl">🎋</span>
+              <span className="text-xl font-extrabold tracking-wider">Tre Việt</span>
             </div>
-            <h2 className="text-3xl font-bold text-gray-900">Join the <span className="text-orange-500">QShop</span><br />community</h2>
+            <h2 className="text-3xl font-extrabold text-[#1B4D3E] leading-tight mt-3">
+              Gia Nhập Cộng Đồng <br />
+              <span className="text-[#2E6F40]">Tre Việt Artisan</span>
+            </h2>
           </div>
-          <p className="text-gray-600 text-lg mb-12 leading-relaxed">
-            Experience the future of shopping. Simple, secure, and lightning fast.
+          <p className="text-[#5C5246] text-base mb-8 leading-relaxed">
+            Trải nghiệm không gian mua sắm nông sản & quà tặng mây tre đan cao cấp, bảo mật và giao hàng nhanh chóng toàn quốc.
           </p>
-          <div className="space-y-5">
-            <div className="bg-orange-100 rounded-xl p-6 flex gap-4">
+          <div className="space-y-4">
+            <div className="bg-[#F4EFE6] border border-[#E5DEC9] rounded-2xl p-5 flex gap-4">
               <div className="flex-shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">⚡</div>
+                <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-[#1B4D3E] text-amber-200 text-xl">🎋</div>
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Quick Shopping</h3>
-                <p className="text-gray-600 text-sm mt-1">Find your favorite products in seconds with our streamlined checkout.</p>
+                <h3 className="text-base font-extrabold text-[#1B4D3E]">Sản Phẩm Độc Bản</h3>
+                <p className="text-[#5C5246] text-xs mt-1">Được làm thủ công tỉ mỉ từ các nghệ nhân lâu năm tại các làng nghề Việt Nam.</p>
               </div>
             </div>
-            <div className="bg-orange-100 rounded-xl p-6 flex gap-4">
+            <div className="bg-[#F4EFE6] border border-[#E5DEC9] rounded-2xl p-5 flex gap-4">
               <div className="flex-shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">💼</div>
+                <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-[#1B4D3E] text-amber-200 text-xl">🚚</div>
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Manage Orders</h3>
-                <p className="text-gray-600 text-sm mt-1">Keep all your orders and purchases in one secure digital wallet, accessible anywhere.</p>
+                <h3 className="text-base font-extrabold text-[#1B4D3E]">Giao Hàng An Toàn</h3>
+                <p className="text-[#5C5246] text-xs mt-1">Đóng gói chuẩn xuất khẩu, hỗ trợ theo dõi hành trình đơn hàng theo thời gian thực.</p>
               </div>
             </div>
-            <div className="bg-orange-100 rounded-xl p-6 flex gap-4">
+            <div className="bg-[#F4EFE6] border border-[#E5DEC9] rounded-2xl p-5 flex gap-4">
               <div className="flex-shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-orange-500 text-white text-xl">🔔</div>
+                <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-[#1B4D3E] text-amber-200 text-xl">🎁</div>
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Real-time Updates</h3>
-                <p className="text-gray-600 text-sm mt-1">Get instant notifications about order changes or exclusive offers.</p>
+                <h3 className="text-base font-extrabold text-[#1B4D3E]">Ưu Đãi Độc Quyền</h3>
+                <p className="text-[#5C5246] text-xs mt-1">Tích điểm đổi quà thủ công và nhận thông báo khuyến mãi sớm nhất.</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Right Side - Registration Form */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 lg:p-10 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div className="bg-[#F4EFE6] rounded-3xl border border-[#E5DEC9] shadow-xl p-8 lg:p-10 max-h-[90vh] overflow-y-auto custom-scrollbar">
           
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Create Your Account</h1>
-            <p className="text-gray-600">
-              Already have an account?{' '}
-              <Link to="/login" className="text-orange-500 font-bold hover:text-orange-600">
-                Login now
+          <div className="mb-6">
+            <h1 className="text-3xl font-extrabold text-[#1B4D3E] mb-2">Tạo Tài Khoản Mới</h1>
+            <p className="text-[#5C5246] text-sm">
+              Đã có tài khoản?{' '}
+              <Link to="/login" className="text-[#1B4D3E] font-extrabold hover:underline">
+                Đăng nhập ngay
               </Link>
             </p>
           </div>
 
           <form onSubmit={handleRegister} className="space-y-5">
             {errors.submit && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
                 {errors.submit}
               </div>
             )}
 
             {successMessage && (
-              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
+              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm font-bold">
                 {successMessage}
               </div>
             )}
 
             {/* Khối 1: Thông tin tài khoản */}
-            <div className="bg-gray-50 p-4 rounded-xl space-y-4 border border-gray-100">
-              <h3 className="font-bold text-gray-800 border-b pb-2">Account Info</h3>
+            <div className="bg-[#FDFBF7] p-5 rounded-2xl space-y-4 border border-[#E5DEC9]">
+              <h3 className="font-extrabold text-[#1B4D3E] border-b border-[#E5DEC9] pb-2 text-sm uppercase tracking-wider">Thông Tin Cá Nhân</h3>
               
               <div>
-                <label className="block text-gray-700 font-semibold mb-2 text-sm">Full Name</label>
+                <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Họ và tên</label>
                 <div className="relative">
-                  <span className="absolute left-4 top-3 text-gray-400 text-lg">👤</span>
+                  <span className="absolute left-4 top-3 text-[#7C7267] text-base">👤</span>
                   <input
-                    type="text" name="fullname" placeholder="John Doe" value={formData.fullname} onChange={handleChange}
-                    className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.fullname ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                    type="text" name="fullname" placeholder="Nguyễn Văn A" value={formData.fullname} onChange={handleChange}
+                    className={`w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition ${errors.fullname ? 'border-red-400' : 'border-[#E5DEC9]'}`}
                   />
                 </div>
                 {errors.fullname && <p className="text-red-500 text-xs mt-1">{errors.fullname}</p>}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Email</label>
+                  <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Email</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-gray-400 text-lg">✉️</span>
+                    <span className="absolute left-4 top-3 text-[#7C7267] text-base">✉️</span>
                     <input
-                      type="email" name="email" placeholder="name@example.com" value={formData.email} onChange={handleChange}
-                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.email ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                      type="email" name="email" placeholder="email@example.com" value={formData.email} onChange={handleChange}
+                      className={`w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition ${errors.email ? 'border-red-400' : 'border-[#E5DEC9]'}`}
                     />
                   </div>
                   {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Phone</label>
+                  <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Số điện thoại</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-gray-400 text-lg">📱</span>
+                    <span className="absolute left-4 top-3 text-[#7C7267] text-base">📱</span>
                     <input
-                      type="tel" name="phone" placeholder="09xx..." value={formData.phone} onChange={handleChange}
-                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.phone ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                      type="tel" name="phone" placeholder="0912345678" value={formData.phone} onChange={handleChange}
+                      className={`w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition ${errors.phone ? 'border-red-400' : 'border-[#E5DEC9]'}`}
                     />
                   </div>
                   {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Password</label>
+                  <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Mật khẩu</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-gray-400 text-lg">🔒</span>
+                    <span className="absolute left-4 top-3 text-[#7C7267] text-base">🔒</span>
                     <input
                       type="password" name="password" placeholder="••••••••" value={formData.password} onChange={handleChange}
-                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.password ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                      className={`w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition ${errors.password ? 'border-red-400' : 'border-[#E5DEC9]'}`}
                     />
                   </div>
                   {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Confirm Pass</label>
+                  <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Xác nhận mật khẩu</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-gray-400 text-lg">👁️</span>
+                    <span className="absolute left-4 top-3 text-[#7C7267] text-base">👁️</span>
                     <input
                       type="password" name="confirmpassword" placeholder="••••••••" value={formData.confirmpassword} onChange={handleChange}
-                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.confirmpassword ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                      className={`w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition ${errors.confirmpassword ? 'border-red-400' : 'border-[#E5DEC9]'}`}
                     />
                   </div>
                   {errors.confirmpassword && <p className="text-red-500 text-xs mt-1">{errors.confirmpassword}</p>}
@@ -262,66 +266,66 @@ const RegisterPage = () => {
             </div>
 
             {/* Khối 2: Thông tin giao hàng */}
-            <div className="bg-orange-50/50 p-4 rounded-xl space-y-4 border border-orange-100">
-              <h3 className="font-bold text-gray-800 border-b border-orange-200 pb-2">Shipping Address</h3>
+            <div className="bg-[#FDFBF7] p-5 rounded-2xl space-y-4 border border-[#E5DEC9]">
+              <h3 className="font-extrabold text-[#1B4D3E] border-b border-[#E5DEC9] pb-2 text-sm uppercase tracking-wider">Địa Chỉ Giao Hàng</h3>
               
               <div>
-                <label className="block text-gray-700 font-semibold mb-2 text-sm">Street Address</label>
+                <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Số nhà / Tên đường</label>
                 <div className="relative">
-                  <span className="absolute left-4 top-3 text-gray-400 text-lg">🏠</span>
+                  <span className="absolute left-4 top-3 text-[#7C7267] text-base">🏠</span>
                   <input
-                    type="text" name="street" placeholder="Số nhà, Tên đường, Phường/Xã" value={formData.street} onChange={handleChange}
-                    className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.street ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                    type="text" name="street" placeholder="Số nhà, đường, phường/xã" value={formData.street} onChange={handleChange}
+                    className={`w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition ${errors.street ? 'border-red-400' : 'border-[#E5DEC9]'}`}
                   />
                 </div>
                 {errors.street && <p className="text-red-500 text-xs mt-1">{errors.street}</p>}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2 text-sm">City / Province</label>
+                  <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Tỉnh / Thành phố</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-gray-400 text-lg">🏙️</span>
+                    <span className="absolute left-4 top-3 text-[#7C7267] text-base">🏙️</span>
                     <input
-                      type="text" name="city" placeholder="Thành phố/Tỉnh" value={formData.city} onChange={handleChange}
-                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.city ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                      type="text" name="city" placeholder="Hà Nội, TP.HCM..." value={formData.city} onChange={handleChange}
+                      className={`w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition ${errors.city ? 'border-red-400' : 'border-[#E5DEC9]'}`}
                     />
                   </div>
                   {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2 text-sm">District</label>
+                  <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Quận / Huyện</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-gray-400 text-lg">🗺️</span>
+                    <span className="absolute left-4 top-3 text-[#7C7267] text-base">🗺️</span>
                     <input
-                      type="text" name="district" placeholder="Quận/Huyện" value={formData.district} onChange={handleChange}
-                      className={`w-full pl-12 pr-5 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 transition ${errors.district ? 'border-red-400 focus:ring-orange-500' : 'border-gray-200 focus:ring-orange-500'}`}
+                      type="text" name="district" placeholder="Quận Ba Đình..." value={formData.district} onChange={handleChange}
+                      className={`w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition ${errors.district ? 'border-red-400' : 'border-[#E5DEC9]'}`}
                     />
                   </div>
                   {errors.district && <p className="text-red-500 text-xs mt-1">{errors.district}</p>}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Postal Code (Optional)</label>
+                  <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Mã bưu chính (Tùy chọn)</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-gray-400 text-lg">📮</span>
+                    <span className="absolute left-4 top-3 text-[#7C7267] text-base">📮</span>
                     <input
-                      type="text" name="postalCode" placeholder="Mã bưu điện" value={formData.postalCode} onChange={handleChange}
-                      className="w-full pl-12 pr-5 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
+                      type="text" name="postalCode" placeholder="100000" value={formData.postalCode} onChange={handleChange}
+                      className="w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border border-[#E5DEC9] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2 text-sm">Address Label</label>
+                  <label className="block text-[#1B4D3E] font-bold mb-2 text-xs">Loại địa chỉ</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-gray-400 text-lg">🏷️</span>
+                    <span className="absolute left-4 top-3 text-[#7C7267] text-base">🏷️</span>
                     <select
                       name="addressLabel" value={formData.addressLabel} onChange={handleChange}
-                      className="w-full pl-12 pr-5 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition appearance-none cursor-pointer"
+                      className="w-full pl-11 pr-4 py-3 bg-[#FDFBF7] border border-[#E5DEC9] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] text-sm transition appearance-none cursor-pointer text-[#2D261E]"
                     >
                       <option value="HOME">Nhà riêng (HOME)</option>
                       <option value="OFFICE">Văn phòng (OFFICE)</option>
@@ -332,27 +336,25 @@ const RegisterPage = () => {
             </div>
 
             {/* Terms Checkbox */}
-            <div className="flex items-start gap-3 my-6">
+            <div className="flex items-start gap-3 my-4">
               <input
                 type="checkbox" id="agreeTerms" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)}
-                className="w-5 h-5 text-orange-500 rounded focus:ring-2 focus:ring-orange-500 cursor-pointer mt-0.5"
+                className="w-4 h-4 text-[#1B4D3E] rounded cursor-pointer mt-0.5 accent-[#1B4D3E]"
               />
-              <label htmlFor="agreeTerms" className="text-gray-700 text-sm">
-                I agree to the <span className="text-orange-500 font-semibold cursor-pointer hover:underline">Terms of Use</span> and <span className="text-orange-500 font-semibold cursor-pointer hover:underline">Privacy Policy</span>
+              <label htmlFor="agreeTerms" className="text-[#5C5246] text-xs leading-relaxed">
+                Tôi đồng ý với <span className="text-[#1B4D3E] font-bold underline cursor-pointer">Điều khoản sử dụng</span> và <span className="text-[#1B4D3E] font-bold underline cursor-pointer">Chính sách bảo mật</span> của Tre Việt.
               </label>
             </div>
-            {errors.terms && <p className="text-red-500 text-sm -mt-4">{errors.terms}</p>}
+            {errors.terms && <p className="text-red-500 text-xs -mt-2">{errors.terms}</p>}
 
             <button
               type="submit" disabled={loading}
-              className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-3 rounded-lg transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+              className="w-full bg-[#1B4D3E] hover:bg-[#2E6F40] disabled:bg-gray-400 text-amber-200 font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-base"
             >
-              {loading ? 'Creating Account...' : 'Create Account'}
+              {loading ? 'Đang tạo tài khoản...' : 'Đăng Ký Tài Khoản'}
               {!loading && '→'}
             </button>
           </form>
-
-          {/* Divider & Socials giữ nguyên... */}
         </div>
       </div>
     </div>

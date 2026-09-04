@@ -1,245 +1,162 @@
+// src/pages/Profile/Settings.jsx
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
-
-// ============ MOCK DATA ============
-const MOCK_USER = {
-    id: 1,
-    userId: 1,
-    fullname: 'Alex Johnson',
-    email: 'alex.j@example.com',
-    avatar: 'https://i.pravatar.cc/100?img=12',
-    membershipLevel: 'Premium Member',
-};
-// ===================================
+import { mockUser } from '../../utils/mockData';
 
 const Settings = () => {
-    const { userId } = useParams();
-    const user = MOCK_USER;
+  const { userId } = useParams();
+  const [user] = useState(mockUser);
 
-    // Local state for toggles
-    const [emailNotif, setEmailNotif] = useState(true);
-    const [pushNotif, setPushNotif] = useState(true);
-    const [smsNotif, setSmsNotif] = useState(false);
+  // Settings Toggles
+  const [emailNotif, setEmailNotif] = useState(true);
+  const [pushNotif, setPushNotif] = useState(true);
+  const [promoEmail, setPromoEmail] = useState(false);
+  const [twoFactor, setTwoFactor] = useState(true);
+  const [toastMessage, setToastMessage] = useState(null);
 
-    // Toggle component
-    const ToggleSwitch = ({ enabled, onChange }) => (
-        <button
-            onClick={() => onChange(!enabled)}
-            className={`w-12 h-6 rounded-full relative transition-colors duration-300 focus:outline-none ${
-                enabled ? 'bg-[#EA4B48]' : 'bg-gray-200'
-            }`}
-        >
-            <div
-                className={`w-5 h-5 bg-white rounded-full absolute top-0.5 shadow-sm transform transition-transform duration-300 ${
-                    enabled ? 'translate-x-6.5 left-0.5' : 'translate-x-0.5 left-0'
-                }`}
-            ></div>
-        </button>
-    );
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
 
-    return (
-    <div className="bg-[#FDF3E9] min-h-screen p-8 space-y-8 font-sans text-gray-800">
-        <div className="flex gap-8 items-start">
-            {/* Left Sidebar */}
-            <Sidebar user={user} fullname={user?.fullname} />
+  const handleSaveSettings = () => {
+    showToast('Đã lưu tùy chọn thông báo & bảo mật! ⚙️');
+  };
 
-            {/* Main Content Area */}
-            <main className="flex-1 space-y-8 min-w-0">
+  const ToggleSwitch = ({ enabled, onChange }) => (
+    <button
+      type="button"
+      onClick={() => onChange(!enabled)}
+      className={`w-12 h-6.5 rounded-full relative transition-colors duration-300 focus:outline-none btn-press ${
+        enabled ? 'bg-[#1B4D3E]' : 'bg-[#E5DEC9]'
+      }`}
+    >
+      <div
+        className={`w-5 h-5 bg-white rounded-full absolute top-0.5 shadow-sm transform transition-transform duration-300 ${
+          enabled ? 'translate-x-6 left-0.5' : 'translate-x-0.5 left-0'
+        }`}
+      />
+    </button>
+  );
 
-                    {/* Header */}
-                    <div className="mb-8">
-                        <h1 className="text-3xl font-extrabold text-gray-900 mb-2">Settings</h1>
-                        <p className="text-gray-500 text-sm">Manage your account preferences, security, and notification settings.</p>
-                    </div>
-
-                    <div className="space-y-6">
-
-                        {/* ===== ACCOUNT SETTINGS ===== */}
-                        <div className="bg-white rounded-[2rem] p-8 shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-gray-50">
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="text-[#EA4B48]">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                </div>
-                                <h2 className="text-lg font-bold text-gray-900">Account Settings</h2>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {/* Email */}
-                                <div>
-                                    <p className="text-xs font-bold text-gray-900 mb-2">Email Address</p>
-                                    <div className="flex items-center justify-between bg-[#FAF8F5] rounded-xl px-5 py-4 border border-gray-100">
-                                        <span className="text-sm text-gray-700">{user.email}</span>
-                                        <button className="text-[#EA4B48] text-[11px] font-bold tracking-widest uppercase hover:underline">Update</button>
-                                    </div>
-                                </div>
-                                {/* Phone */}
-                                <div>
-                                    <p className="text-xs font-bold text-gray-900 mb-2">Phone Number</p>
-                                    <div className="flex items-center justify-between bg-[#FAF8F5] rounded-xl px-5 py-4 border border-gray-100">
-                                        <span className="text-sm text-gray-700">+1 (555) 000-1234</span>
-                                        <button className="text-[#EA4B48] text-[11px] font-bold tracking-widest uppercase hover:underline">Update</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* ===== SECURITY ===== */}
-                        <div className="bg-white rounded-[2rem] p-8 shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-gray-50">
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="text-[#EA4B48]">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                    </svg>
-                                </div>
-                                <h2 className="text-lg font-bold text-gray-900">Security</h2>
-                            </div>
-
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-[#FAF8F5] rounded-2xl p-5 border border-gray-100 gap-4">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 bg-[#FFF4E5] rounded-full flex items-center justify-center text-orange-500 flex-shrink-0">
-                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <h3 className="text-sm font-bold text-gray-900">Password</h3>
-                                        <p className="text-xs text-gray-500 mt-0.5">Last changed 3 months ago</p>
-                                    </div>
-                                </div>
-                                <button className="bg-[#EA4B48] hover:bg-[#d63a37] text-white text-sm font-bold px-6 py-2.5 rounded-full transition-colors shadow-sm">
-                                    Change Password
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* ===== NOTIFICATION PREFERENCES ===== */}
-                        <div className="bg-white rounded-[2rem] p-8 shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-gray-50">
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="text-[#EA4B48]">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                    </svg>
-                                </div>
-                                <h2 className="text-lg font-bold text-gray-900">Notification Preferences</h2>
-                            </div>
-
-                            <div className="space-y-4">
-                                {/* Email Notif */}
-                                <div className="flex items-center justify-between bg-[#FAF8F5] rounded-2xl p-5 border border-gray-100">
-                                    <div className="flex items-start gap-4">
-                                        <div className="mt-0.5 text-gray-400">
-                                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <h3 className="text-sm font-bold text-gray-900">Email Notifications</h3>
-                                            <p className="text-[11px] text-gray-500 mt-1">Promotions, order updates, and newsletters</p>
-                                        </div>
-                                    </div>
-                                    <ToggleSwitch enabled={emailNotif} onChange={setEmailNotif} />
-                                </div>
-
-                                {/* Push Notif */}
-                                <div className="flex items-center justify-between bg-[#FAF8F5] rounded-2xl p-5 border border-gray-100">
-                                    <div className="flex items-start gap-4">
-                                        <div className="mt-0.5 text-gray-400">
-                                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <h3 className="text-sm font-bold text-gray-900">Push Notifications</h3>
-                                            <p className="text-[11px] text-gray-500 mt-1">Real-time alerts on your mobile device</p>
-                                        </div>
-                                    </div>
-                                    <ToggleSwitch enabled={pushNotif} onChange={setPushNotif} />
-                                </div>
-
-                                {/* SMS Notif */}
-                                <div className="flex items-center justify-between bg-[#FAF8F5] rounded-2xl p-5 border border-gray-100">
-                                    <div className="flex items-start gap-4">
-                                        <div className="mt-0.5 text-gray-400">
-                                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <h3 className="text-sm font-bold text-gray-900">SMS Notifications</h3>
-                                            <p className="text-[11px] text-gray-500 mt-1">Order delivery updates via text</p>
-                                        </div>
-                                    </div>
-                                    <ToggleSwitch enabled={smsNotif} onChange={setSmsNotif} />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* ===== LANGUAGE & REGION ===== */}
-                        <div className="bg-white rounded-[2rem] p-8 shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-gray-50">
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="text-[#EA4B48]">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                </div>
-                                <h2 className="text-lg font-bold text-gray-900">Language & Region</h2>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {/* Language */}
-                                <div>
-                                    <p className="text-xs font-bold text-gray-900 mb-2">Preferred Language</p>
-                                    <div className="relative">
-                                        <select className="w-full bg-[#FAF8F5] border border-gray-100 text-gray-700 text-sm rounded-xl px-5 py-4 appearance-none focus:outline-none focus:ring-1 focus:ring-[#EA4B48] focus:border-[#EA4B48] cursor-pointer">
-                                            <option value="en-US">English (US)</option>
-                                            <option value="vi-VN">Tiếng Việt</option>
-                                            <option value="fr-FR">Français</option>
-                                        </select>
-                                        <div className="absolute inset-y-0 right-5 flex items-center pointer-events-none text-gray-400">
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                                            </svg>
-                                        </div>
-                                    </div>
-                                </div>
-                                {/* Currency */}
-                                <div>
-                                    <p className="text-xs font-bold text-gray-900 mb-2">Currency</p>
-                                    <div className="relative">
-                                        <select className="w-full bg-[#FAF8F5] border border-gray-100 text-gray-700 text-sm rounded-xl px-5 py-4 appearance-none focus:outline-none focus:ring-1 focus:ring-[#EA4B48] focus:border-[#EA4B48] cursor-pointer">
-                                            <option value="USD">USD ($)</option>
-                                            <option value="VND">VND (₫)</option>
-                                            <option value="EUR">EUR (€)</option>
-                                        </select>
-                                        <div className="absolute inset-y-0 right-5 flex items-center pointer-events-none text-gray-400">
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                                            </svg>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="flex items-center justify-end gap-4 mt-8 pt-6">
-                            <button className="px-6 py-3 text-gray-600 font-bold text-sm bg-white hover:bg-gray-50 border border-gray-200 rounded-full transition-colors">
-                                Discard Changes
-                            </button>
-                            <button className="px-6 py-3 text-white font-bold text-sm bg-gradient-to-r from-[#EF5350] to-[#E53935] hover:from-[#E53935] hover:to-[#D32F2F] shadow-sm rounded-full transition-colors">
-                                Save Changes
-                            </button>
-                        </div>
-
-                    </div>
-                </main>
-            </div>
+  return (
+    <div className="min-h-screen bg-[#FDFBF7] font-sans text-[#1C2A23] selection:bg-emerald-200 p-4 sm:p-8 fade-in-up">
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#1B4D3E] text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 scale-in border border-emerald-700">
+          <span className="text-xl">⚙️</span>
+          <span className="text-sm font-medium">{toastMessage}</span>
         </div>
-    );
+      )}
+
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-8 items-start">
+        
+        {/* Sidebar */}
+        <Sidebar user={user} fullname={user?.fullname} />
+
+        {/* Main Content */}
+        <main className="flex-1 w-full space-y-8">
+          
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-extrabold text-[#1B4D3E] tracking-widest uppercase mb-1">Tài Khoản Tre Việt 🎋</p>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#1C2A23] tracking-tight">Cài Đặt Tài Khoản</h1>
+            </div>
+            <button
+              onClick={handleSaveSettings}
+              className="bg-[#1B4D3E] hover:bg-[#2E6F40] text-white font-bold text-sm px-6 py-3.5 rounded-full transition shadow-md shadow-emerald-900/20 btn-press flex items-center justify-center gap-2 self-start sm:self-auto"
+            >
+              <span>Lưu Cài Đặt</span>
+            </button>
+          </div>
+
+          {/* Section 1: Notifications & Communication */}
+          <section className="bg-white rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-8 shadow-sm border border-[#E5DEC9] hover-lift space-y-6">
+            <div className="border-b border-[#E5DEC9]/60 pb-4">
+              <h3 className="text-xl font-black text-[#1C2A23]">Thông Báo & Cảnh Báo</h3>
+              <p className="text-xs text-gray-500 mt-0.5">Tùy chỉnh nhận thông báo về tiến độ đơn hàng và ưu đãi sản phẩm tre đan</p>
+            </div>
+
+            <div className="space-y-4 divide-y divide-[#E5DEC9]/40">
+              <div className="flex items-center justify-between pt-3">
+                <div>
+                  <h4 className="font-bold text-[#1C2A23] text-sm">Email Trạng Thái Đơn Hàng</h4>
+                  <p className="text-xs text-gray-500 mt-0.5">Nhận email cập nhật tức thì về vận đơn và hóa đơn điện tử</p>
+                </div>
+                <ToggleSwitch enabled={emailNotif} onChange={setEmailNotif} />
+              </div>
+
+              <div className="flex items-center justify-between pt-4">
+                <div>
+                  <h4 className="font-bold text-[#1C2A23] text-sm">Thông Báo Đẩy Trình Duyệt</h4>
+                  <p className="text-xs text-gray-500 mt-0.5">Cảnh báo thời gian thực khi sản phẩm mây tre yêu thích giảm giá</p>
+                </div>
+                <ToggleSwitch enabled={pushNotif} onChange={setPushNotif} />
+              </div>
+
+              <div className="flex items-center justify-between pt-4">
+                <div>
+                  <h4 className="font-bold text-[#1C2A23] text-sm">Bản Tin Ưu Đãi Làng Nghề</h4>
+                  <p className="text-xs text-gray-500 mt-0.5">Tổng hợp mã giảm giá tuần và sản phẩm thủ công mới nhất</p>
+                </div>
+                <ToggleSwitch enabled={promoEmail} onChange={setPromoEmail} />
+              </div>
+            </div>
+          </section>
+
+          {/* Section 2: Security & Authentication */}
+          <section className="bg-white rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-8 shadow-sm border border-[#E5DEC9] hover-lift space-y-6">
+            <div className="border-b border-[#E5DEC9]/60 pb-4">
+              <h3 className="text-xl font-black text-[#1C2A23]">Bảo Mật & Quyền Riêng Tư</h3>
+              <p className="text-xs text-gray-500 mt-0.5">Bảo vệ tài khoản của bạn với xác thực nhiều lớp và mật khẩu an toàn</p>
+            </div>
+
+            <div className="space-y-4 divide-y divide-[#E5DEC9]/40">
+              <div className="flex items-center justify-between pt-3">
+                <div>
+                  <h4 className="font-bold text-[#1C2A23] text-sm">Xác Thực 2 Lớp (2FA)</h4>
+                  <p className="text-xs text-gray-500 mt-0.5">Thêm lớp bảo mật bằng mã SMS OTP hoặc ứng dụng Authenticator</p>
+                </div>
+                <ToggleSwitch enabled={twoFactor} onChange={setTwoFactor} />
+              </div>
+
+              <div className="flex items-center justify-between pt-4">
+                <div>
+                  <h4 className="font-bold text-[#1C2A23] text-sm">Đổi Mật Khẩu</h4>
+                  <p className="text-xs text-gray-500 mt-0.5">Khuyên dùng cập nhật mật khẩu định kỳ 6 tháng một lần</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => showToast('Đã gửi email khôi phục mật khẩu tới hộp thư! 📧')}
+                  className="bg-[#F4EFE6] hover:bg-[#E5DEC9] text-[#1C2A23] font-bold text-xs px-5 py-2.5 rounded-full transition btn-press border border-[#E5DEC9]"
+                >
+                  Đổi Mật Khẩu
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 3: Danger Zone */}
+          <section className="bg-white rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-8 shadow-sm border border-red-200 hover-lift space-y-4">
+            <h3 className="text-lg font-black text-red-700">Vùng Nguy Hiểm</h3>
+            <p className="text-xs text-gray-500">Xóa vĩnh viễn tài khoản Tre Việt và các thông tin đơn hàng đã lưu.</p>
+            <button
+              onClick={() => {
+                if (window.confirm('Bạn có chắc chắn muốn xóa tài khoản? Hành động này không thể hoàn tác.')) {
+                  showToast('Đã gửi yêu cầu xóa tài khoản.');
+                }
+              }}
+              className="bg-red-50 text-red-700 hover:bg-red-100 font-bold text-xs px-5 py-2.5 rounded-full transition btn-press border border-red-200"
+            >
+              Xóa Tài Khoản
+            </button>
+          </section>
+
+        </main>
+      </div>
+    </div>
+  );
 };
 
 export default Settings;

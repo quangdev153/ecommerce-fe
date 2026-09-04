@@ -16,39 +16,50 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
-      <div className="mx-auto px-4 lg:px-6 py-3 flex justify-between items-center gap-6 lg:gap-8">
-        <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-          <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
-            🚀
+    <nav className="bg-[#FDFBF7]/95 border-b border-[#EAE1D2] sticky top-0 z-50 backdrop-blur-md">
+      <div className="mx-auto px-4 lg:px-8 py-3 flex justify-between items-center gap-6 lg:gap-8 max-w-7xl">
+        <Link to="/" className="flex items-center gap-2.5 flex-shrink-0 group">
+          <div className="w-10 h-10 bg-gradient-to-br from-[#1B4D3E] to-[#2E6F40] rounded-2xl flex items-center justify-center text-white font-bold text-xl shadow-md group-hover:scale-105 transition-transform">
+            🎋
           </div>
-          <span className="text-red-500 font-bold text-lg hidden sm:inline">LUMINA</span>
+          <div className="flex flex-col">
+            <span className="text-[#1B4D3E] font-black text-xl tracking-tight leading-none">TRE VIỆT</span>
+            <span className="text-[10px] font-bold text-[#8C7A6B] tracking-widest uppercase">Tinh Hoa Đất Việt</span>
+          </div>
         </Link>
 
         {/* Menu Links */}
-        <div className="hidden lg:flex gap-8 font-medium text-gray-600">
-          <Link to="/" className="hover:text-red-500 transition">Home</Link>
-          <Link to="/products" className="hover:text-red-500 transition">Products</Link>
-          <Link to="/aboutus" className="hover:text-red-500 transition">About Us</Link>
+        <div className="hidden lg:flex gap-8 font-semibold text-gray-700 text-sm">
+          <Link to="/" className="hover:text-[#1B4D3E] transition py-1">Trang chủ</Link>
+          <Link to="/products" className="hover:text-[#1B4D3E] transition py-1">Sản phẩm</Link>
+          <Link to="/aboutus" className="hover:text-[#1B4D3E] transition py-1">Về chúng tôi</Link>
         </div>
 
         {/* Search Bar */}
         <div className="hidden xl:flex flex-1 max-w-md">
           <input
             type="text"
-            placeholder="Search for the latest gadgets..."
-            className="w-full bg-gray-100 rounded-full px-5 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-300"
+            placeholder="Tìm sản phẩm mây tre đan, gốm sứ Bát Tràng, trà sen..."
+            className="w-full bg-[#F4EFE6] border border-[#EAE1D2] rounded-full px-5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1B4D3E]/40 transition"
           />
         </div>
 
         {/* Right Icons */}
-        <div className="flex items-center gap-4 lg:gap-6 flex-shrink-0">
-          <Link to={`/cart/${user?.id || user?.userId || 'default'}`}>
-            <button className="relative p-2 text-gray-600 hover:text-red-500 transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-red-500 rounded-full">
+        <div className="flex items-center gap-3 lg:gap-5 flex-shrink-0">
+          {/* Wishlist Button */}
+          <Link to="/wishlist" title="Danh sách yêu thích">
+            <button className="relative p-2.5 text-gray-700 hover:text-[#1B4D3E] transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-[#1B4D3E]/30 rounded-full btn-press">
+              <span className="text-xl">❤️</span>
+            </button>
+          </Link>
+
+          {/* Cart Button */}
+          <Link to={`/cart/${user?.id || user?.userId || 'default'}`} title="Giỏ hàng">
+            <button className="relative p-2.5 text-gray-700 hover:text-[#1B4D3E] transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-[#1B4D3E]/30 rounded-full btn-press">
               <span className="text-xl">🛒</span>
               {/* Badge số lượng thực */}
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
+                <span className="absolute -top-1 -right-1 bg-[#1B4D3E] text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white shadow-sm animate-pulse">
                   {cartCount > 99 ? '99+' : cartCount}
                 </span>
               )}
@@ -56,16 +67,28 @@ const Navbar = () => {
               {floatItems.map(item => (
                 <span
                   key={item.id}
-                  className="absolute -top-3 left-1/2 -translate-x-1/2 text-red-500 font-black text-xs pointer-events-none float-up"
+                  className="absolute -top-3 left-1/2 -translate-x-1/2 text-[#1B4D3E] font-black text-xs pointer-events-none float-up"
                 >
                   +{item.qty}
                 </span>
               ))}
             </button>
           </Link>
-          <Link to={`/notifications/${user?.id || user?.userId || 'default'}`}>
-            <button className="relative p-2 text-gray-600 hover:text-red-500 transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-red-500 rounded-full">
-              🔔
+
+          {/* Messages Inbox Button */}
+          <Link to="/messages" title="Tin nhắn Shop">
+            <button className="relative p-2.5 text-gray-700 hover:text-[#1B4D3E] transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-[#1B4D3E]/30 rounded-full btn-press">
+              <span className="text-xl">💬</span>
+              <span className="absolute -top-1 -right-1 bg-[#C85A32] text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center border border-white">
+                3
+              </span>
+            </button>
+          </Link>
+
+          {/* Notifications Button */}
+          <Link to={`/notifications/${user?.id || user?.userId || 'default'}`} title="Thông báo">
+            <button className="relative p-2.5 text-gray-700 hover:text-[#1B4D3E] transition-all duration-300 transform hover:scale-110 hover:ring-2 hover:ring-[#1B4D3E]/30 rounded-full btn-press">
+              <span className="text-xl">🔔</span>
             </button>
           </Link>
 
@@ -74,22 +97,22 @@ const Navbar = () => {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-red-500 transition"
+                className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-[#1B4D3E] transition rounded-xl btn-press"
               >
-                Login
+                Đăng nhập
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-full hover:bg-red-600 transition"
+                className="px-5 py-2 text-sm font-bold text-white bg-[#1B4D3E] hover:bg-[#2E6F40] rounded-full shadow-md shadow-[#1B4D3E]/20 transition btn-press"
               >
-                Register
+                Đăng ký
               </Link>
             </div>
           ) : (
             <div className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="w-8 h-8 bg-gradient-to-br from-red-400 to-red-500 rounded-full flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-red-500 transition text-lg"
+                className="w-9 h-9 bg-gradient-to-br from-[#1B4D3E] to-[#2E6F40] text-white rounded-full flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-[#1B4D3E]/40 transition text-lg btn-press shadow-sm font-bold"
                 title={user?.email}
               >
                 👤
@@ -97,26 +120,33 @@ const Navbar = () => {
 
               {/* Dropdown Menu */}
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden z-50">
+                <div className="absolute right-0 mt-2 w-56 bg-[#FDFBF7] border border-[#EAE1D2] rounded-2xl shadow-xl overflow-hidden z-50 scale-in">
                   {/* User Info */}
-                  <div className="px-4 py-3 bg-red-50 border-b border-gray-200">
-                    <p className="font-semibold text-gray-900">{user?.fullname || user?.name || 'User'}</p>
-                    <p className="text-gray-600 text-sm">{user?.email}</p>
+                  <div className="px-4 py-3 bg-[#F4EFE6] border-b border-[#EAE1D2]">
+                    <p className="font-bold text-gray-900 text-sm">{user?.fullname || user?.name || 'Thành viên Tre Việt'}</p>
+                    <p className="text-gray-500 text-xs truncate">{user?.email}</p>
                   </div>
 
                   {/* Menu Items */}
                   <Link
                     to={`/profile/${user?.id || user?.userId || 'default'}`}
                     onClick={() => setUserMenuOpen(false)}
-                    className="block px-4 py-3 text-gray-700 hover:bg-red-50 hover:text-red-500 transition font-medium text-sm border-b border-gray-100"
+                    className="flex items-center gap-2 px-4 py-2.5 text-gray-700 hover:bg-[#F4EFE6] hover:text-[#1B4D3E] transition font-medium text-sm border-b border-gray-100"
                   >
-                    👤 Profile
+                    <span>👤</span> <span>Hồ sơ của tôi</span>
+                  </Link>
+                  <Link
+                    to="/wishlist"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2 px-4 py-2.5 text-gray-700 hover:bg-[#F4EFE6] hover:text-[#1B4D3E] transition font-medium text-sm border-b border-gray-100"
+                  >
+                    <span>❤️</span> <span>Sản phẩm đã lưu</span>
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="block w-full text-left px-4 py-3 text-gray-700 hover:bg-red-50 hover:text-red-500 transition font-medium text-sm"
+                    className="flex items-center gap-2 w-full text-left px-4 py-2.5 text-gray-700 hover:bg-[#F4EFE6] hover:text-[#1B4D3E] transition font-medium text-sm"
                   >
-                    🚪 Logout
+                    <span>🚪</span> <span>Đăng xuất</span>
                   </button>
                 </div>
               )}

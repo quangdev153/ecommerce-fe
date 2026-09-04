@@ -5,8 +5,8 @@ import {
     FiSettings, FiStar, FiTag, FiDollarSign, 
     FiTrendingUp, FiPlus, FiSearch, FiFilter, 
     FiEdit2, FiTrash2, FiEye, FiCopy, FiSlash, 
-    FiGift, FiZap, FiLayers, FiUsers
-, FiLogOut } from 'react-icons/fi';
+    FiGift, FiZap, FiLayers, FiUsers, FiLogOut, FiUser
+} from 'react-icons/fi';
 
 const mockPromotions = [
     {

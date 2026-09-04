@@ -25,9 +25,6 @@ const LoginPage = () => {
           document.cookie = `rememberEmail=; path=/; max-age=0; SameSite=Lax`;
         }
         
-        // Import mockUser and mockSeller from mockData at the top
-        // But for now, we will just use a hardcoded object or fetch it from context/mockData
-        // Wait, LoginPage doesn't import mockUser/mockSeller. I will just do a quick require or dynamic import.
         import('../utils/mockData').then((module) => {
           const userObj = email === 'seller@gmail.com' ? module.mockSeller : module.mockUser;
           localStorage.setItem('user', JSON.stringify(userObj));
@@ -40,109 +37,110 @@ const LoginPage = () => {
           window.location.reload();
         });
       } else {
-        setError('Email hoặc password không chính xác (Mock: admin@gmail.com hoặc seller@gmail.com / 123456)');
+        setError('Email hoặc mật khẩu không chính xác (Thử: admin@gmail.com hoặc seller@gmail.com / 123456)');
       }
       setLoading(false);
     }, 800);
   };
 
   return (
-    <div className="min-h-screen bg-yellow-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+    <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center px-4 py-8 font-sans text-[#2D261E]">
+      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
         
-        {/* Left Side - Banner */}
-        <div className="hidden lg:block bg-gradient-to-br from-red-500 to-red-600 rounded-3xl p-12 text-white min-h-96">
-          <div className="mb-8">
-            <div className="inline-block bg-white bg-opacity-20 rounded-full p-3 mb-4">
-              <span className="text-2xl">🛍️</span>
+        {/* Left Side - Tre Việt Banner */}
+        <div className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#1B4D3E] via-[#2E6F40] to-[#1B4D3E] rounded-3xl p-12 text-white relative overflow-hidden shadow-xl border border-[#E5DEC9]">
+          <div className="absolute inset-0 bg-[radial-gradient(#F4EFE6_1px,transparent_1px)] [background-size:20px_20px] opacity-10"></div>
+          
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2 mb-6">
+              <span className="text-2xl">🎋</span>
+              <span className="font-extrabold text-amber-200 text-lg tracking-wider">Tre Việt</span>
             </div>
-            <h2 className="text-2xl font-bold">QShop</h2>
+
+            <h1 className="text-4xl font-extrabold mb-6 leading-tight">
+              Tinh Hoa Thủ Công<br />Nâng Tầm Cuộc Sống
+            </h1>
+
+            <p className="text-emerald-100 text-base mb-8 leading-relaxed">
+              Khám phá không gian sản phẩm mây tre đan, gốm sứ Bát Tràng và mộc mỹ nghệ mang trọn tâm hồn làng nghề Việt.
+            </p>
           </div>
 
-          <h1 className="text-5xl font-bold mb-6 leading-tight">
-            Upgrade Your<br />Lifestyle
-          </h1>
-
-          <p className="text-white text-opacity-90 mb-12 text-lg">
-            Discover a curated world of premium products designed to elevate your everyday experience.
-          </p>
-
-          <div className="flex gap-12 mb-12">
-            <div>
-              <div className="text-4xl font-bold">15k+</div>
-              <div className="text-white text-opacity-80 uppercase text-sm tracking-wider">Products</div>
-            </div>
-            <div>
-              <div className="text-4xl font-bold">2M+</div>
-              <div className="text-white text-opacity-80 uppercase text-sm tracking-wider">Users</div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex -space-x-2">
-              <div className="w-10 h-10 rounded-full bg-white border-2 border-red-500 flex items-center justify-center text-sm font-bold text-red-500">
-                👤
+          <div className="relative z-10 space-y-6">
+            <div className="flex gap-10 border-t border-emerald-600/60 pt-6">
+              <div>
+                <div className="text-3xl font-extrabold text-amber-200">100%</div>
+                <div className="text-emerald-100 text-xs font-semibold uppercase tracking-wider mt-1">Tự Nhiên & Thủ Công</div>
               </div>
-              <div className="w-10 h-10 rounded-full bg-white border-2 border-red-500 flex items-center justify-center text-sm font-bold text-red-500">
-                👥
-              </div>
-              <div className="w-10 h-10 rounded-full bg-white border-2 border-red-500 flex items-center justify-center text-sm font-bold text-red-500">
-                👫
-              </div>
-              <div className="w-10 h-10 rounded-full bg-red-400 border-2 border-white flex items-center justify-center text-xs font-bold text-white">
-                +99
+              <div>
+                <div className="text-3xl font-extrabold text-amber-200">50+</div>
+                <div className="text-emerald-100 text-xs font-semibold uppercase tracking-wider mt-1">Làng Nghề Truyền Thống</div>
               </div>
             </div>
-            <span className="text-white text-opacity-80">Joined by thousands of shoppers today</span>
+
+            <div className="flex items-center gap-3 pt-2">
+              <div className="flex -space-x-2">
+                <div className="w-9 h-9 rounded-full bg-[#F4EFE6] border-2 border-[#1B4D3E] flex items-center justify-center text-xs font-bold text-[#1B4D3E]">
+                  🎋
+                </div>
+                <div className="w-9 h-9 rounded-full bg-[#F4EFE6] border-2 border-[#1B4D3E] flex items-center justify-center text-xs font-bold text-[#1B4D3E]">
+                  🍵
+                </div>
+                <div className="w-9 h-9 rounded-full bg-[#F4EFE6] border-2 border-[#1B4D3E] flex items-center justify-center text-xs font-bold text-[#1B4D3E]">
+                  🏺
+                </div>
+              </div>
+              <span className="text-emerald-100 text-xs font-medium">Hơn 50,000 khách hàng tin dùng sản phẩm Tre Việt</span>
+            </div>
           </div>
         </div>
 
         {/* Right Side - Login Form */}
-        <div className="bg-white rounded-3xl shadow-2xl p-8 lg:p-12">
+        <div className="bg-[#F4EFE6] rounded-3xl border border-[#E5DEC9] shadow-xl p-8 lg:p-12 flex flex-col justify-center">
           <div className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">Welcome Back</h1>
-            <p className="text-gray-500 text-lg">Please enter your details to sign in</p>
+            <h1 className="text-3xl font-extrabold text-[#1B4D3E] mb-2">Chào Mừng Trở Lại</h1>
+            <p className="text-[#5C5246] text-sm">Vui lòng nhập thông tin tài khoản để đăng nhập</p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-6">
+          <form onSubmit={handleLogin} className="space-y-5">
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                {error}
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+                <span>⚠️</span> {error}
               </div>
             )}
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-2">Email or Phone Number</label>
+              <label className="block text-[#1B4D3E] font-bold mb-2 text-sm">Email hoặc Số điện thoại</label>
               <div className="relative">
                 <input
                   type="email"
-                  placeholder="Enter your email or phone"
+                  placeholder="admin@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-5 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition"
+                  className="w-full px-5 py-3.5 bg-[#FDFBF7] border border-[#E5DEC9] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] focus:border-[#1B4D3E] transition text-[#2D261E] placeholder-gray-400"
                   required
                 />
-                <span className="absolute right-4 top-3.5 text-gray-400">✉️</span>
+                <span className="absolute right-4 top-4 text-[#7C7267]">✉️</span>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between items-center mb-2">
-                <label className="block text-gray-700 font-semibold">Password</label>
-                <Link to="/forgot-password" className="text-red-500 hover:text-red-600 text-sm font-semibold">
-                  Forgot password?
+                <label className="block text-[#1B4D3E] font-bold text-sm">Mật khẩu</label>
+                <Link to="/forgot-password" className="text-[#C85A32] hover:underline text-xs font-bold">
+                  Quên mật khẩu?
                 </Link>
               </div>
               <div className="relative">
                 <input
                   type="password"
-                  placeholder="Enter your password"
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-5 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition"
+                  className="w-full px-5 py-3.5 bg-[#FDFBF7] border border-[#E5DEC9] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4D3E] focus:border-[#1B4D3E] transition text-[#2D261E] placeholder-gray-400"
                   required
                 />
-                <span className="absolute right-4 top-3.5 text-gray-400">👁️</span>
+                <span className="absolute right-4 top-4 text-[#7C7267]">🔒</span>
               </div>
             </div>
 
@@ -153,10 +151,10 @@ const LoginPage = () => {
                 id="rememberMe"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-5 h-5 text-red-500 rounded focus:ring-2 focus:ring-red-500 cursor-pointer"
+                className="w-4 h-4 text-[#1B4D3E] rounded focus:ring-[#1B4D3E] cursor-pointer accent-[#1B4D3E]"
               />
-              <label htmlFor="rememberMe" className="ml-2 text-gray-700 font-medium cursor-pointer">
-                Remember me for 30 days
+              <label htmlFor="rememberMe" className="ml-2 text-[#5C5246] text-sm font-medium cursor-pointer">
+                Ghi nhớ đăng nhập (30 ngày)
               </label>
             </div>
 
@@ -164,37 +162,37 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-3 rounded-full transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+              className="w-full bg-[#1B4D3E] hover:bg-[#2E6F40] disabled:bg-gray-400 text-amber-200 font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-base"
             >
-              {loading ? 'Logging in...' : 'Login Now'}
+              {loading ? 'Đang đăng nhập...' : 'Đăng Nhập Ngay'}
               {!loading && '→'}
             </button>
           </form>
 
           {/* Divider */}
-          <div className="relative my-8">
+          <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200"></div>
+              <div className="w-full border-t border-[#E5DEC9]"></div>
             </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or continue with</span>
+            <div className="relative flex justify-center text-xs">
+              <span className="px-3 bg-[#F4EFE6] text-[#7C7267] font-medium">Hoặc tiếp tục với</span>
             </div>
           </div>
 
           {/* Google Login */}
           <a
             href="http://localhost:8080/oauth2/authorization/google"
-            className="w-full border-2 border-gray-200 hover:border-gray-300 text-gray-700 font-semibold py-3 rounded-full transition flex items-center justify-center gap-2 hover:bg-gray-50"
+            className="w-full border border-[#E5DEC9] bg-[#FDFBF7] hover:bg-[#E5DEC9]/40 text-[#1B4D3E] font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-sm"
           >
             <span>🔍</span>
-            Continue with Google
+            Đăng nhập qua Google
           </a>
 
           {/* Sign Up Link */}
-          <div className="mt-8 text-center">
-            <span className="text-gray-600">Don't have an account?{' '}</span>
-            <Link to="/register" className="text-red-500 font-bold hover:text-red-600">
-              Sign up now
+          <div className="mt-6 text-center text-sm">
+            <span className="text-[#5C5246]">Chưa có tài khoản?{' '}</span>
+            <Link to="/register" className="text-[#1B4D3E] font-extrabold hover:underline">
+              Đăng ký ngay
             </Link>
           </div>
         </div>
@@ -204,3 +202,4 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
+

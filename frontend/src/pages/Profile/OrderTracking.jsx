@@ -1,62 +1,62 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-// ============ MOCK DATA ============
+// ============ MOCK DATA VIỆT NAM ============
 const MOCK_TRACKING_DATA = {
-  orderId: 'VS-8821092',
-  placedDate: 'November 14, 2023',
-  status: 'Shipped', // 'Order Placed', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered'
-  currentStep: 3, // 1 to 5
+  orderId: 'TV-8821092',
+  placedDate: '14 Tháng 11, 2023',
+  status: 'Đang Giao',
+  currentStep: 3,
   history: [
     {
-      status: 'In Transit – Arrived at Distribution Center',
-      location: 'Austin, TX Regional Hub',
-      date: 'Today',
+      status: 'Đang di chuyển – Đã đến Trung Tâm Bưu Kiện Miền Bắc',
+      location: 'Kho Tổng Gia Lâm, Hà Nội',
+      date: 'Hôm nay',
       time: '08:45 AM',
       active: true,
     },
     {
-      status: 'Departed Shipping Facility',
-      location: 'Los Angeles, CA Distribution Center',
-      date: 'Nov 15',
+      status: 'Đã xuất kho Làng Nghề Mây Tre',
+      location: 'Kho Trung Luân, Chương Mỹ, Hà Nội',
+      date: '15/11',
       time: '09:12 PM',
       active: false,
     },
     {
-      status: 'Package Picked Up',
-      location: 'Warehouse Alpha - Irvine, CA',
-      date: 'Nov 14',
+      status: 'Đơn hàng được xác nhận & Đóng gói mây tre',
+      location: 'Xưởng Tre Việt Phú Vinh, Hà Nội',
+      date: '14/11',
       time: '04:30 PM',
       active: false,
     }
   ],
   items: [
     {
-      name: 'Nordic Terrazzo Vase',
-      details: 'Color: Sandstone | Size: Large',
-      price: '$89.00',
+      name: 'Đèn Mây Tre Đan Phú Vinh (Dáng Chuông)',
+      details: 'Màu: Tre Tự Nhiên | Size: Lớn (40cm)',
+      price: '450.000đ',
       qty: 1,
-      image: 'https://images.unsplash.com/photo-1612196808214-b7e239e5e60e?w=200&h=200&fit=crop'
+      image: 'https://images.unsplash.com/photo-1544816155-12df9643f363?w=200&h=200&fit=crop'
     },
     {
-      name: 'Essential Linen Blend Tee',
-      details: 'Color: Crimson | Size: XL',
-      price: '$45.00',
+      name: 'Khay Trà Bằng Tre Già Nguyên Khối',
+      details: 'Màu: Nâu Trầm | Size: 35x25cm',
+      price: '320.000đ',
       qty: 2,
-      image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=200&h=200&fit=crop'
+      image: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=200&h=200&fit=crop'
     }
   ],
   shippingDetails: {
-    carrierName: 'SwiftLogistics Priority',
-    trackingId: 'SL-11234900',
+    carrierName: 'Giao Hàng Nhanh (GHN Express)',
+    trackingId: 'TV-GHN-11234900',
     address: {
-      name: 'Sarah Jenkins',
-      line1: '1242 Editorial Heights Blvd, Apt 4C',
-      line2: 'Austin, TX 78701',
-      country: 'United States'
+      name: 'Nguyễn Văn An',
+      line1: 'Số 15 Làng Nghề Phú Vinh, Xã Phú Nghĩa',
+      line2: 'Huyện Chương Mỹ, Hà Nội',
+      country: 'Việt Nam'
     },
-    estimatedDelivery: 'Nov 18, 2023',
-    deliveryNote: 'By end of day'
+    estimatedDelivery: '18 Tháng 11, 2023',
+    deliveryNote: 'Dự kiến giao trước 18h'
   }
 };
 // ===================================
@@ -64,75 +64,74 @@ const MOCK_TRACKING_DATA = {
 const OrderTracking = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const data = MOCK_TRACKING_DATA; // In reality, fetch by orderId
+  const data = MOCK_TRACKING_DATA;
 
   const steps = [
-    { id: 1, label: 'Order Placed', time: 'Nov 14, 10:24 AM', icon: '✓' },
-    { id: 2, label: 'Processing', time: 'Nov 14, 2:15 PM', icon: '✓' },
-    { id: 3, label: 'Shipped', subLabel: 'In Transit', icon: '🚚' },
-    { id: 4, label: 'Out for Delivery', icon: '🛵' },
-    { id: 5, label: 'Delivered', icon: '📦' }
+    { id: 1, label: 'Đã Đặt Hàng', time: '14/11, 10:24', icon: '✓' },
+    { id: 2, label: 'Đang Chuẩn Bị', time: '14/11, 14:15', icon: '✓' },
+    { id: 3, label: 'Đang Vận Chuyển', subLabel: 'Đã Xuất Kho', icon: '🚚' },
+    { id: 4, label: 'Đang Giao Hàng', icon: '🛵' },
+    { id: 5, label: 'Đã Nhận Hàng', icon: '📦' }
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] font-sans text-gray-800 py-10 px-4 md:px-8">
+    <div className="min-h-screen bg-[#FDFBF7] font-sans text-[#1C2A23] py-10 px-4 md:px-8 fade-in-up">
       <div className="max-w-6xl mx-auto">
         
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
           <div>
-            <p className="text-[#B92B27] text-xs font-bold tracking-widest uppercase mb-2">Track Shipment</p>
-            <h1 className="text-4xl md:text-5xl font-extrabold text-[#2A2421] tracking-tight">Order Tracking</h1>
+            <p className="text-[#1B4D3E] text-xs font-extrabold tracking-widest uppercase mb-2">Hành Trình Vận Chuyển 🎋</p>
+            <h1 className="text-4xl md:text-5xl font-black text-[#1C2A23] tracking-tight">Theo Dõi Đơn Hàng</h1>
           </div>
           <div className="text-right">
-            <div className="inline-block bg-[#F3E8D6] text-[#6A5A4A] font-semibold px-4 py-2 rounded-full text-sm mb-2">
-              Order #{orderId || data.orderId}
+            <div className="inline-block bg-[#F4EFE6] text-[#1B4D3E] font-bold px-4 py-2 rounded-full text-sm mb-2 border border-[#E5DEC9]">
+              Mã Đơn #{orderId || data.orderId}
             </div>
-            <p className="text-gray-500 text-sm">Placed on {data.placedDate}</p>
+            <p className="text-gray-500 text-sm">Đặt lúc {data.placedDate}</p>
           </div>
         </div>
 
         {/* Progress Tracker Card */}
-        <div className="bg-white rounded-[2rem] p-8 md:p-10 mb-8 shadow-sm">
+        <div className="bg-white rounded-[2rem] p-6 md:p-10 mb-8 shadow-sm border border-[#E5DEC9]">
           <div className="relative">
             {/* Connecting Line Background */}
-            <div className="absolute top-6 left-10 right-10 h-1 bg-gray-200 rounded-full z-0"></div>
+            <div className="absolute top-6 left-10 right-10 h-1 bg-[#E5DEC9] rounded-full z-0"></div>
             
             {/* Connecting Line Active */}
             <div 
-              className="absolute top-6 left-10 h-1 bg-[#B92B27] rounded-full z-0 transition-all duration-500"
+              className="absolute top-6 left-10 h-1 bg-[#1B4D3E] rounded-full z-0 transition-all duration-500"
               style={{ width: `${((data.currentStep - 1) / (steps.length - 1)) * 100}%` }}
             ></div>
 
             <div className="relative z-10 flex justify-between">
-              {steps.map((step, index) => {
+              {steps.map((step) => {
                 const isActive = step.id <= data.currentStep;
-                const isCurrent = step.id === data.currentStep;
                 
                 return (
                   <div key={step.id} className="flex flex-col items-center text-center w-1/5">
                     {/* Icon Circle */}
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold mb-4 shadow-sm transition-colors duration-300 ${
                       isActive 
-                        ? 'bg-[#B92B27] text-white shadow-red-200' 
-                        : 'bg-[#F3E8D6] text-[#A89F91]'
+                        ? 'bg-[#1B4D3E] text-white shadow-emerald-900/20' 
+                        : 'bg-[#F4EFE6] text-gray-400 border border-[#E5DEC9]'
                     }`}>
                       {step.icon}
                     </div>
                     
                     {/* Labels */}
-                    <h3 className={`font-bold text-sm md:text-base mb-1 ${isActive ? 'text-[#2A2421]' : 'text-gray-400'}`}>
+                    <h3 className={`font-bold text-xs md:text-sm mb-1 ${isActive ? 'text-[#1C2A23]' : 'text-gray-400'}`}>
                       {step.label}
                     </h3>
                     
                     {step.subLabel && (
-                      <p className={`text-xs font-semibold mb-1 ${isActive ? 'text-[#B92B27]' : 'text-gray-400'}`}>
+                      <p className={`text-[11px] font-semibold mb-1 ${isActive ? 'text-[#1B4D3E]' : 'text-gray-400'}`}>
                         {step.subLabel}
                       </p>
                     )}
                     
                     {step.time && (
-                      <p className="text-xs text-gray-500">{step.time}</p>
+                      <p className="text-[10px] text-gray-500">{step.time}</p>
                     )}
                   </div>
                 );
@@ -148,28 +147,28 @@ const OrderTracking = () => {
           <div className="lg:col-span-2 space-y-8">
             
             {/* Tracking History */}
-            <div className="bg-[#FDF9F3] rounded-[2rem] p-8 shadow-sm">
-              <h2 className="text-xl font-bold text-[#2A2421] mb-6 flex items-center gap-3">
-                <svg className="w-5 h-5 text-[#B92B27]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="bg-[#F4EFE6]/60 rounded-[2rem] p-8 shadow-sm border border-[#E5DEC9]">
+              <h2 className="text-xl font-black text-[#1C2A23] mb-6 flex items-center gap-3">
+                <svg className="w-5 h-5 text-[#1B4D3E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Tracking History
+                Lịch Sử Vận Chuyển Chi Tiết
               </h2>
               
-              <div className="relative border-l-2 border-gray-200 ml-3 space-y-8 pl-8">
+              <div className="relative border-l-2 border-[#E5DEC9] ml-3 space-y-8 pl-8">
                 {data.history.map((item, index) => (
                   <div key={index} className="relative">
                     {/* Timeline Dot */}
-                    <div className={`absolute -left-[41px] top-1 w-5 h-5 rounded-full border-4 border-white ${item.active ? 'bg-[#B92B27] shadow-[0_0_0_3px_#fca5a5]' : 'bg-[#D5CDC4]'}`}></div>
+                    <div className={`absolute -left-[41px] top-1 w-5 h-5 rounded-full border-4 border-white ${item.active ? 'bg-[#1B4D3E] shadow-sm' : 'bg-[#E5DEC9]'}`}></div>
                     
                     <div className="flex justify-between items-start gap-4">
                       <div>
-                        <h3 className={`font-bold ${item.active ? 'text-[#2A2421]' : 'text-[#6A5A4A]'}`}>{item.status}</h3>
-                        <p className="text-sm text-gray-500 mt-1">{item.location}</p>
+                        <h3 className={`font-bold text-sm ${item.active ? 'text-[#1C2A23]' : 'text-gray-600'}`}>{item.status}</h3>
+                        <p className="text-xs text-gray-500 mt-1">{item.location}</p>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className={`font-semibold text-sm ${item.active ? 'text-[#2A2421]' : 'text-[#6A5A4A]'}`}>{item.date}</p>
-                        <p className="text-xs text-gray-500 mt-1">{item.time}</p>
+                        <p className={`font-semibold text-xs ${item.active ? 'text-[#1B4D3E]' : 'text-gray-500'}`}>{item.date}</p>
+                        <p className="text-[10px] text-gray-400 mt-0.5">{item.time}</p>
                       </div>
                     </div>
                   </div>
@@ -178,27 +177,27 @@ const OrderTracking = () => {
             </div>
 
             {/* Items in Shipment */}
-            <div className="bg-white rounded-[2rem] p-8 shadow-sm">
-              <h2 className="text-xl font-bold text-[#2A2421] mb-6">Items in Shipment</h2>
+            <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-[#E5DEC9]">
+              <h2 className="text-xl font-black text-[#1C2A23] mb-6">Sản Phẩm Trong Kiện Hàng</h2>
               
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {data.items.map((item, index) => (
-                  <div key={index} className="flex items-center gap-6 p-4 hover:bg-gray-50 rounded-xl transition-colors">
+                  <div key={index} className="flex items-center gap-6 p-4 hover:bg-[#F4EFE6]/50 rounded-2xl transition-colors border border-[#E5DEC9]/40">
                     {/* Item Image */}
-                    <div className="w-20 h-20 bg-gray-100 rounded-full overflow-hidden flex-shrink-0">
-                      <img src={item.image} alt={item.name} className="w-full h-full object-cover mix-blend-multiply" />
+                    <div className="w-16 h-16 bg-[#F4EFE6] rounded-xl overflow-hidden flex-shrink-0 p-1">
+                      <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded-lg" />
                     </div>
                     
                     {/* Item Details */}
                     <div className="flex-1">
-                      <h3 className="font-bold text-[#2A2421]">{item.name}</h3>
-                      <p className="text-sm text-gray-500 my-1">{item.details}</p>
-                      <p className="font-semibold text-[#B92B27]">{item.price}</p>
+                      <h3 className="font-bold text-[#1C2A23] text-sm">{item.name}</h3>
+                      <p className="text-xs text-gray-500 my-0.5">{item.details}</p>
+                      <p className="font-bold text-[#C85A32] text-xs">{item.price}</p>
                     </div>
                     
                     {/* Quantity Badge */}
-                    <div className="bg-[#F3E8D6] text-[#6A5A4A] text-xs font-bold px-3 py-1.5 rounded-full">
-                      Qty: {item.qty}
+                    <div className="bg-[#F4EFE6] text-[#1B4D3E] text-xs font-bold px-3 py-1.5 rounded-full border border-[#E5DEC9]">
+                      Số lượng: {item.qty}
                     </div>
                   </div>
                 ))}
@@ -211,31 +210,29 @@ const OrderTracking = () => {
           <div className="space-y-6">
             
             {/* Shipping Details */}
-            <div className="bg-[#F3E8D6] rounded-[2rem] p-8 shadow-sm">
-              <h2 className="text-xl font-bold text-[#2A2421] mb-6">Shipping Details</h2>
+            <div className="bg-[#F4EFE6] rounded-[2rem] p-8 shadow-sm border border-[#E5DEC9]">
+              <h2 className="text-xl font-black text-[#1C2A23] mb-6">Thông Tin Đơn Đơn Vị Giao</h2>
               
               <div className="space-y-6">
                 {/* Carrier */}
                 <div>
-                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">Carrier</p>
+                  <p className="text-[10px] font-extrabold text-[#1B4D3E] uppercase tracking-widest mb-3">Đơn vị vận chuyển</p>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#B92B27] shadow-sm">
-                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                      </svg>
+                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#1B4D3E] shadow-sm border border-[#E5DEC9]">
+                      🚚
                     </div>
                     <div>
-                      <p className="font-bold text-[#2A2421] text-sm">{data.shippingDetails.carrierName}</p>
-                      <p className="text-xs text-gray-500">Tracking ID: {data.shippingDetails.trackingId}</p>
+                      <p className="font-bold text-[#1C2A23] text-sm">{data.shippingDetails.carrierName}</p>
+                      <p className="text-xs text-gray-500">Mã vận đơn: {data.shippingDetails.trackingId}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Delivery Address */}
                 <div>
-                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Delivery Address</p>
-                  <div className="text-[#2A2421] text-sm space-y-1">
-                    <p className="font-semibold">{data.shippingDetails.address.name}</p>
+                  <p className="text-[10px] font-extrabold text-[#1B4D3E] uppercase tracking-widest mb-2">Địa chỉ giao tới</p>
+                  <div className="text-[#1C2A23] text-xs space-y-1">
+                    <p className="font-bold text-sm">{data.shippingDetails.address.name}</p>
                     <p>{data.shippingDetails.address.line1}</p>
                     <p>{data.shippingDetails.address.line2}</p>
                     <p>{data.shippingDetails.address.country}</p>
@@ -243,9 +240,9 @@ const OrderTracking = () => {
                 </div>
 
                 {/* Estimated Delivery */}
-                <div className="pt-4 border-t border-[#E5DAC6]">
-                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Estimated Delivery</p>
-                  <p className="text-2xl font-bold text-[#B92B27]">{data.shippingDetails.estimatedDelivery}</p>
+                <div className="pt-4 border-t border-[#E5DEC9]">
+                  <p className="text-[10px] font-extrabold text-[#1B4D3E] uppercase tracking-widest mb-1">Dự kiến giao hàng</p>
+                  <p className="text-2xl font-black text-[#C85A32]">{data.shippingDetails.estimatedDelivery}</p>
                   <p className="text-xs text-gray-500 mt-1">{data.shippingDetails.deliveryNote}</p>
                 </div>
               </div>
@@ -253,43 +250,13 @@ const OrderTracking = () => {
 
             {/* Action Buttons */}
             <div className="space-y-3">
-              <button className="w-full bg-[#B92B27] hover:bg-[#9a211d] text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-                Contact Support
+              <button className="w-full bg-[#1B4D3E] hover:bg-[#2E6F40] text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm btn-press text-sm">
+                <span>💬</span> Liên Hệ Shipper / CSKH
               </button>
               
-              <button onClick={() => navigate(`/order-detail/${orderId || data.orderId}`)} className="w-full bg-[#EADDCA] hover:bg-[#dfcdb3] text-[#8B3A3A] font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                View Order Details
+              <button onClick={() => navigate(`/order-detail/${orderId || data.orderId}`)} className="w-full bg-[#F4EFE6] hover:bg-[#E5DEC9] text-[#1C2A23] font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 border border-[#E5DEC9] btn-press text-sm">
+                <span>📄</span> Xem Chi Tiết Đơn Hàng
               </button>
-              
-              <button className="w-full bg-white hover:bg-gray-50 text-gray-700 font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 border border-gray-200">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                Email Receipts
-              </button>
-            </div>
-
-            {/* Map Placeholder */}
-            <div className="bg-[#F3E8D6] rounded-[2rem] h-48 relative overflow-hidden flex items-center justify-center group cursor-pointer">
-              {/* Map background style */}
-              <div className="absolute inset-0 opacity-40 mix-blend-multiply" style={{
-                backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23a89f91\' fill-opacity=\'0.2\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")'
-              }}></div>
-              
-              {/* Pin */}
-              <div className="relative z-10 w-24 h-24 bg-[#3482B9] rounded-t-full rounded-bl-full rotate-45 flex items-center justify-center shadow-lg transform transition-transform group-hover:scale-110">
-                <div className="w-8 h-8 bg-[#B92B27] rounded-full -rotate-45 flex items-center justify-center shadow-inner border-4 border-white">
-                  <div className="w-2 h-2 bg-white rounded-full"></div>
-                </div>
-              </div>
-              {/* Pin Shadow */}
-              <div className="absolute bottom-6 w-16 h-4 bg-black/10 rounded-full blur-md"></div>
             </div>
 
           </div>

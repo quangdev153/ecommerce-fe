@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
     FiGrid, FiPackage, FiShoppingCart, FiPieChart, 
     FiStar, FiUsers, FiSettings, FiDownload, FiDollarSign,
-    FiClock, FiHome
-, FiLogOut } from 'react-icons/fi';
+    FiClock, FiHome, FiLogOut, FiUser
+} from 'react-icons/fi';
 
 const mockTransactions = [
   {
