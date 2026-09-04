@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
     FiGrid, FiPackage, FiShoppingCart, FiPieChart, 
     FiStar, FiUsers, FiSettings, FiSearch, FiBell, FiMessageSquare, 
-    FiChevronDown, FiPlus, FiEdit2, FiEye, FiTrash2
-, FiLogOut } from 'react-icons/fi';
+    FiChevronDown, FiPlus, FiEdit2, FiEye, FiTrash2, FiLogOut, FiUser
+} from 'react-icons/fi';
 
 const mockTableData = [
   {

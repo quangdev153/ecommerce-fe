@@ -4,8 +4,8 @@ import {
     FiGrid, FiPackage, FiShoppingCart, FiPieChart,
     FiSettings, FiSearch, FiFilter, FiUserPlus,
     FiUsers, FiUserCheck, FiRefreshCcw, FiDollarSign,
-    FiEye, FiTag, FiStar
-, FiLogOut } from 'react-icons/fi';
+    FiEye, FiTag, FiStar, FiLogOut, FiUser
+} from 'react-icons/fi';
 
 const mockCustomers = [
     {

@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
     FiGrid, FiPackage, FiShoppingCart, FiPieChart, 
     FiStar, FiUsers, FiSettings, FiSearch, FiBell, FiChevronDown,
-    FiDownload, FiCreditCard, FiTruck, FiDollarSign
-, FiLogOut } from 'react-icons/fi';
+    FiDownload, FiCreditCard, FiTruck, FiDollarSign, FiLogOut, FiUser
+} from 'react-icons/fi';
 
 const mockOrders = [
   {

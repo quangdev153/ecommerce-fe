@@ -4,8 +4,8 @@ import {
     FiGrid, FiPackage, FiShoppingCart, FiPieChart, 
     FiStar, FiUsers, FiSettings, FiArrowLeft, FiUploadCloud,
     FiPlus, FiImage, FiEdit2, FiInfo, FiTag, FiFileText,
-    FiBold, FiItalic, FiList, FiLink, FiDollarSign
-, FiLogOut } from 'react-icons/fi';
+    FiBold, FiItalic, FiList, FiLink, FiDollarSign, FiLogOut, FiUser
+} from 'react-icons/fi';
 
 const VendorAddProduct = () => {
     const location = useLocation();

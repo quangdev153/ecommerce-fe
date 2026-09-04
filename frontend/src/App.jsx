@@ -5,6 +5,7 @@ import { Routes, Route } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ChatWidget from './components/ChatWidget';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -17,6 +18,7 @@ import EditProfileUser from './pages/Profile/EditProfileUser';
 import AddressProfile from './pages/Profile/AddressProfile';
 import CartItem from './pages/Cart/CartItem';
 import NotificationsPage from './pages/Notification/NotificationsPage';
+import MessagesPage from './pages/MessagesPage';
 import AboutUs from './pages/AboutUs'
 import Checkout from './pages/Cart/Checkout'
 import SuccessPage from './pages/Cart/SuccessPage';
@@ -43,7 +45,8 @@ import AdminShopManagement from './pages/Admin/AdminShopManagement';
 import AdminUserManagement from './pages/Admin/AdminUserManagement';
 import AdminPaymentManagement from './pages/Admin/AdminPaymentManagement';
 import AdminCategoryManagement from './pages/Admin/AdminCategoryManagement';
-import AdminCreateCategory from './pages/Admin/AdminCreateCategory';
+import WishlistPage from './pages/Product/WishlistPage';
+import ProductReviewsPage from './pages/Product/ProductReviewsPage';
 import { useLocation } from 'react-router-dom';
 
 function App() {
@@ -61,6 +64,9 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/products" element={<ProductList />} />
           <Route path="/products/:id" element={<ProductDetail />} />
+          <Route path="/products/:id/reviews" element={<ProductReviewsPage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
+          <Route path="/wishlist/:userId" element={<WishlistPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -70,6 +76,7 @@ function App() {
           <Route path="/profile/addresses/:userId" element={<AddressProfile />} />
           <Route path="/cart/:userId" element={<CartItem />} />
           <Route path="/notifications/:userId" element={<NotificationsPage />} />
+          <Route path="/messages" element={<MessagesPage />} />
           <Route path="/aboutus" element={<AboutUs />} />
           <Route path="/checkout/:userId" element={<Checkout />} />
           <Route path="/order-success/:orderId" element={<SuccessPage />} />
@@ -96,11 +103,12 @@ function App() {
           <Route path="/admin/users" element={<AdminUserManagement />} />
           <Route path="/admin/payments" element={<AdminPaymentManagement />} />
           <Route path="/admin/categories" element={<AdminCategoryManagement />} />
-          <Route path="/admin/categories/new" element={<AdminCreateCategory />} />
+          {/* <Route path="/admin/categories/new" element={<AdminCreateCategory />} /> */}
         </Routes>
       </main>
 
       {!hideLayout && <Footer />}
+      {!hideLayout && <ChatWidget />}
 
     </div>
   );

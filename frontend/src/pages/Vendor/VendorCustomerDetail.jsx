@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
     FiGrid, FiPackage, FiShoppingCart, FiStar, FiPieChart, FiUsers, FiSettings,
     FiChevronRight, FiMail, FiEdit2, FiPhone, FiMapPin, FiCalendar,
-    FiTrendingUp, FiEye, FiLayers, FiCreditCard, FiFileText
-, FiLogOut } from 'react-icons/fi';
+    FiTrendingUp, FiEye, FiLayers, FiCreditCard, FiFileText, FiLogOut, FiUser
+} from 'react-icons/fi';
 
 const mockOrderHistory = [
     { id: '#ORD-9921', date: 'Oct 24, 2023', amount: '$124.99', status: 'DELIVERED' },

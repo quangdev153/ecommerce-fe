@@ -1,71 +1,100 @@
+// src/pages/Product/ProductList.jsx
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { mockProducts } from '../../utils/mockData';
+import { useCart } from '../../context/CartContext';
 
-const ProductPage = () => {
-  // --- STATES ---
-  const [products, setProducts] = useState([]); // Dữ liệu gốc từ API
-  const [filteredProducts, setFilteredProducts] = useState([]); // Dữ liệu sau khi lọc giá
+const ProductList = () => {
+  const [products, setProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [favorites, setFavorites] = useState([]);
-  const [categories, setCategories] = useState([]); 
+  const [categories, setCategories] = useState([]);
 
-  // States cho Bộ Lọc
+  // Filter States
   const [maxPrice, setMaxPrice] = useState(2500);
   const [selectedCategory, setSelectedCategory] = useState(null);
-  
-  // States cho phân trang
-  const [currentPage, setCurrentPage] = useState(1);
-  const productsPerPage = 6;
+  const [selectedRating, setSelectedRating] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [wishlistIds, setWishlistIds] = useState([]);
+  const [toastMessage, setToastMessage] = useState(null);
 
-  // 1. LẤY DANH SÁCH CATEGORIES (Chỉ chạy 1 lần khi mở trang)
+  // Pagination States
+  const [currentPage, setCurrentPage] = useState(1);
+  const productsPerPage = 9;
+
+  const { addToCart } = useCart ? useCart() : { addToCart: () => { } };
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
   useEffect(() => {
-    // Extract unique categories from mock products
-    const uniqueCategories = [];
     const catMap = new Map();
+    const unique = [];
     for (const item of mockProducts) {
       if (item.category && !catMap.has(item.category.categoryName)) {
         catMap.set(item.category.categoryName, true);
-        uniqueCategories.push({ id: uniqueCategories.length + 1, categoryName: item.category.categoryName });
+        unique.push({ id: unique.length + 1, categoryName: item.category.categoryName });
       }
     }
-    setCategories(uniqueCategories);
+    setCategories(unique);
   }, []);
 
-  // 2. GỌI API LẤY SẢN PHẨM (Chạy khi load trang HOẶC khi category thay đổi)
   useEffect(() => {
     setLoading(true);
     setTimeout(() => {
-      let newData = mockProducts;
+      let data = mockProducts;
       if (selectedCategory) {
-        newData = mockProducts.filter(p => p.category?.categoryName === selectedCategory.categoryName);
+        data = data.filter(p => p.category?.categoryName === selectedCategory.categoryName);
       }
-      setProducts(newData);
-      
-      const initialFiltered = newData.filter(product => product.price <= maxPrice);
-      setFilteredProducts(initialFiltered);
-      setCurrentPage(1);
+      setProducts(data);
       setLoading(false);
-    }, 300);
-  }, [selectedCategory]); 
+    }, 200);
+  }, [selectedCategory]);
 
-  // 3. LỌC THEO GIÁ RIÊNG BIỆT (Chỉ chạy khi kéo thanh giá)
   useEffect(() => {
-    const result = products.filter(product => product.price <= maxPrice);
-    setFilteredProducts(result);
-    setCurrentPage(1); 
-  }, [maxPrice]); 
+    let result = products.filter(product => product.price <= maxPrice);
 
-  // --- LOGIC YÊU THÍCH (TRÁI TIM) ---
-  const toggleFavorite = (productId) => {
-    if (favorites.includes(productId)) {
-      setFavorites(favorites.filter(id => id !== productId));
+    if (searchQuery.trim()) {
+      result = result.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()));
+    }
+
+    if (selectedRating > 0) {
+      result = result.filter(p => (p.rating || 4.5) >= selectedRating);
+    }
+
+    setFilteredProducts(result);
+    setCurrentPage(1);
+  }, [maxPrice, searchQuery, selectedRating, products]);
+
+  const toggleWishlist = (productId, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (wishlistIds.includes(productId)) {
+      setWishlistIds(prev => prev.filter(id => id !== productId));
+      showToast('Removed item from Wishlist 💔');
     } else {
-      setFavorites([...favorites, productId]);
+      setWishlistIds(prev => [...prev, productId]);
+      showToast('Saved item to Wishlist ❤️');
     }
   };
 
-  // --- LOGIC PHÂN TRANG ---
+  const handleAddToCart = (product, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (addToCart) {
+      addToCart({
+        id: product.id,
+        title: product.name,
+        price: product.price,
+        image: product.image,
+      }, 1);
+    }
+    showToast(`Added "${product.name}" to Cart 🛒`);
+  };
+
+  // Pagination Logic
   const indexOfLastProduct = currentPage * productsPerPage;
   const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
   const currentProducts = filteredProducts.slice(indexOfFirstProduct, indexOfLastProduct);
@@ -73,213 +102,285 @@ const ProductPage = () => {
 
   const paginate = (pageNumber) => {
     setCurrentPage(pageNumber);
-    window.scrollTo({ top: 300, behavior: 'smooth' }); 
+    window.scrollTo({ top: 300, behavior: 'smooth' });
   };
 
   return (
-    <div className="bg-[#fafafa] min-h-screen pb-16 font-sans">
-      
+    <div className="bg-[#FDFBF7] min-h-screen pb-16 font-sans text-[#2C3E35] fade-in-up">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#1B4D3E] text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 scale-in border border-[#2E6F40]">
+          <span className="text-xl">🎋</span>
+          <span className="text-sm font-medium">{toastMessage}</span>
+        </div>
+      )}
+
       {/* ================= HERO SECTION ================= */}
-      <div className="bg-red-500 text-white py-12 md:py-20 px-4 md:px-12 rounded-[32px] md:rounded-[40px] text-center md:text-left relative overflow-hidden mx-4 mt-4 shadow-sm">
-        {/* ... (Giữ nguyên phần Hero Section của bạn) ... */}
-        <div className="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-between">
-          <div className="w-full md:w-2/3">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 md:mb-6 leading-tight">Explore Featured Products</h1>
-            <p className="text-red-100 mb-8 max-w-xl text-sm md:text-base">Find the best deals on premium tech, high-end fashion, and exclusive accessories.</p>
-            
-            <div className="flex bg-white rounded-full p-2 max-w-2xl shadow-lg w-full">
-              <span className="pl-4 pr-2 flex items-center text-gray-400">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      <div className="mx-4 mt-4 mb-8">
+        <div className="bg-[url('https://tse3.mm.bing.net/th/id/OIP.8hxiGQyOuaHXf82u_7c9NAHaEo?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')] bg-cover bg-center text-white py-12 md:py-16 px-6 md:px-12 rounded-[2.5rem] relative overflow-hidden shadow-xl shadow-gray-700/20">
+          <div className="absolute inset-0 bg-black/20 backdrop-blur-sm z-0"></div>
+
+          <div className="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="w-full md:w-2/3 space-y-4">
+              <span className="bg-white/30 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border border-white/40 text-amber-200">
+                🎋 Tinh Hoa Đất Việt
               </span>
-              <input 
-                type="text" 
-                placeholder="Search products, brands and more..." 
-                className="flex-1 px-2 py-2 text-sm text-gray-800 outline-none rounded-full bg-transparent"
-              />
-              <button className="bg-red-500 hover:bg-red-600 px-6 py-2.5 rounded-full font-bold text-sm transition shadow-md">Discover</button>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight text-white">
+                Bộ Sưu Tập Sản Phẩm Tre Việt
+              </h1>
+              <p className="text-white text-sm md:text-base max-w-xl">
+                Khám phá các sản phẩm mây tre đan, gốm sứ Bát Tràng, trà sen & thời trang lụa tơ tằm được làm thủ công tỉ mỉ.
+              </p>
+
+              {/* Search Bar inside Hero */}
+              <div className="flex bg-[#FDFBF7] rounded-full p-2 max-w-xl shadow-lg w-full items-center">
+                <span className="pl-4 pr-2 text-gray-400 text-lg">🔍</span>
+                <input
+                  type="text"
+                  placeholder="Tìm sản phẩm theo tên, danh mục, xuất xứ..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="flex-1 px-2 py-2 text-sm text-gray-800 outline-none rounded-full bg-transparent font-medium"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="text-xs text-gray-400 hover:text-gray-600 px-2"
+                  >
+                    ✕ Xóa
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
-        <div className="absolute top-[-20%] right-[-5%] w-96 h-96 bg-red-400 rounded-full blur-3xl opacity-40 pointer-events-none"></div>
       </div>
 
-      {/* ================= MAIN CONTENT ================= */}
-      <div className="max-w-7xl mx-auto px-4 py-8 md:py-12 flex flex-col md:flex-row gap-6 md:gap-8">
-        
-        {/* === SIDEBAR (BỘ LỌC) === */}
-        <aside className="w-full md:w-64 flex-shrink-0">
-          <div className="bg-[#fff9f1] p-6 rounded-3xl border border-orange-50 sticky top-24 shadow-sm">
-            <h3 className="font-bold text-gray-800 mb-6 flex items-center gap-3 text-lg">
-              <span className="grid grid-cols-2 gap-0.5 w-4 h-4 text-red-500">
-                <div className="bg-current rounded-[2px]"></div><div className="bg-current rounded-[2px]"></div>
-                <div className="bg-current rounded-[2px]"></div><div className="bg-current rounded-[2px]"></div>
-              </span>
-              Categories
-            </h3>
-            
-            <ul className="space-y-2 text-gray-600 text-sm font-semibold">
-              {/* Nút All */}
-              <li 
-                onClick={() => setSelectedCategory(null)}
-                className={`p-3 rounded-2xl cursor-pointer flex items-center gap-3 transition ${
-                  selectedCategory === null ? 'bg-red-50 text-red-500' : 'hover:bg-red-50 hover:text-red-500'
-                }`}
-              >
-                All
-              </li>
-              {/* Render danh sách Category */}
-              {categories.map((category) => (
-                <li 
-                  key={category.id} 
-                  onClick={() => setSelectedCategory(category)}
-                  className={`p-3 rounded-2xl cursor-pointer flex items-center gap-3 transition ${
-                    selectedCategory?.id === category.id ? 'bg-red-50 text-red-500' : 'hover:bg-red-50 hover:text-red-500'
-                  }`}
-                >
-                  {category.categoryName}
-                </li>
-              ))}
-            </ul>
+      {/* ================= MAIN CONTENT AREA ================= */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row gap-8">
 
-            <div className="mt-10 border-t border-orange-100 pt-6">
-              <h3 className="font-bold text-gray-800 mb-6 text-lg">Price Range</h3>
-              <input 
-                type="range" 
-                className="w-full accent-red-500 cursor-pointer" 
-                min="0" 
-                max="2500" 
+        {/* === SIDEBAR FILTERS === */}
+        <aside className="w-full lg:w-72 shrink-0">
+          <div className="bg-white p-6 rounded-[2rem] border border-[#EAE1D2] sticky top-24 shadow-sm hover-lift space-y-6">
+
+            {/* Category Filter */}
+            <div>
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+                <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                  <span className="text-[#1B4D3E]">⊞</span> Danh mục sản phẩm
+                </h3>
+                {selectedCategory && (
+                  <button
+                    onClick={() => setSelectedCategory(null)}
+                    className="text-xs font-bold text-[#1B4D3E] hover:underline"
+                  >
+                    Tất cả
+                  </button>
+                )}
+              </div>
+
+              <ul className="space-y-1">
+                <li
+                  onClick={() => setSelectedCategory(null)}
+                  className={`px-4 py-2.5 rounded-xl cursor-pointer flex items-center justify-between text-xs font-bold transition btn-press ${selectedCategory === null ? 'bg-[#1B4D3E] text-white shadow-sm' : 'text-gray-700 hover:bg-[#F4EFE6] hover:text-[#1B4D3E]'
+                    }`}
+                >
+                  <span>Tất cả sản phẩm</span>
+                  <span className="text-[10px] opacity-75">({mockProducts.length})</span>
+                </li>
+
+                {categories.map((category) => {
+                  const count = mockProducts.filter(p => p.category?.categoryName === category.categoryName).length;
+                  const isSelected = selectedCategory?.id === category.id;
+
+                  return (
+                    <li
+                      key={category.id}
+                      onClick={() => setSelectedCategory(category)}
+                      className={`px-4 py-2.5 rounded-xl cursor-pointer flex items-center justify-between text-xs font-bold transition btn-press ${isSelected ? 'bg-[#1B4D3E] text-white shadow-sm' : 'text-gray-700 hover:bg-[#F4EFE6] hover:text-[#1B4D3E]'
+                        }`}
+                    >
+                      <span>{category.categoryName}</span>
+                      <span className={`text-[10px] ${isSelected ? 'text-white' : 'text-gray-400'}`}>({count})</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* Price Range Filter */}
+            <div className="border-t border-gray-100 pt-6">
+              <h3 className="font-bold text-gray-900 text-base mb-3 flex items-center gap-2">
+                <span className="text-[#1B4D3E]">💵</span> Giá tối đa: ${maxPrice}
+              </h3>
+              <input
+                type="range"
+                className="w-full accent-[#1B4D3E] cursor-pointer"
+                min="0"
+                max="2500"
                 step="50"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(parseInt(e.target.value))}
               />
-              <div className="flex justify-between text-xs text-gray-500 mt-3 font-bold">
+              <div className="flex justify-between text-xs text-gray-400 font-bold mt-2">
                 <span>$0</span>
-                <span>${maxPrice}</span> {/* Cho hiển thị số thay đổi theo cho xịn */}
+                <span>$2,500</span>
               </div>
             </div>
+
+            {/* Star Rating Filter */}
+            <div className="border-t border-gray-100 pt-6">
+              <h3 className="font-bold text-gray-900 text-base mb-3 flex items-center gap-2">
+                <span className="text-amber-500">⭐</span> Lọc theo đánh giá
+              </h3>
+              <div className="space-y-1.5">
+                {[0, 4.5, 4.0, 3.5].map(rating => (
+                  <button
+                    key={rating}
+                    onClick={() => setSelectedRating(rating)}
+                    className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-bold transition btn-press flex items-center justify-between ${selectedRating === rating ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'text-gray-700 hover:bg-gray-50'
+                      }`}
+                  >
+                    <span>{rating === 0 ? 'Tất cả đánh giá' : `Từ ${rating}★ trở lên`}</span>
+                    {rating > 0 && <span className="text-amber-500">{'★'.repeat(Math.floor(rating))}</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+
           </div>
         </aside>
 
-        {/* === PRODUCT GRID === */}
+        {/* === PRODUCT GRID MAIN === */}
         <main className="flex-1">
+          {/* Header count */}
+          <div className="flex items-center justify-between mb-6 px-1">
+            <p className="text-sm font-semibold text-gray-500">
+              Showing <span className="font-bold text-gray-900">{filteredProducts.length}</span> products
+            </p>
+          </div>
+
           {loading ? (
             <div className="flex justify-center items-center h-64">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#C93232]"></div>
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="text-center py-20 font-bold text-gray-400">Không có sản phẩm nào.</div>
+            <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
+              <p className="text-4xl mb-3">🔍</p>
+              <h3 className="text-xl font-bold text-gray-800 mb-1">No products found</h3>
+              <p className="text-gray-400 text-xs mb-6">Try adjusting your filters or price slider to see results.</p>
+              <button
+                onClick={() => { setSelectedCategory(null); setMaxPrice(2500); setSearchQuery(''); setSelectedRating(0); }}
+                className="bg-[#C93232] text-white font-bold text-xs px-6 py-2.5 rounded-full transition shadow-md btn-press"
+              >
+                Reset All Filters
+              </button>
+            </div>
           ) : (
             <>
-              {/* Lưới sản phẩm */}
+              {/* Product Cards Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {currentProducts.map((product) => (
-                  <div key={product.id} className="relative group">
-                    <Link
-                      to={`/products/${product.id}`}
-                      className="bg-white p-4 rounded-[32px] shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-50 flex flex-col h-full cursor-pointer"
+                {currentProducts.map((product) => {
+                  const isWishlisted = wishlistIds.includes(product.id);
+
+                  return (
+                    <div
+                      key={product.id}
+                      className="group bg-white rounded-3xl p-4 shadow-sm border border-gray-100 hover:border-red-200 transition-all duration-300 hover-lift relative flex flex-col justify-between"
                     >
-                      {/* KHUNG ẢNH */}
-                      <div className="relative bg-[#f8f9fa] rounded-[24px] aspect-square mb-5 overflow-hidden flex items-center justify-center">
-                        {(product.discount > 0 || product.tag) && (
-                          <span className="absolute top-4 left-4 px-3 py-1.5 rounded-full text-[10px] font-bold text-white z-10 bg-red-500 shadow-sm uppercase tracking-wider">
-                            {product.tag || `HOT`}
+                      {/* Image & Badges */}
+                      <div className="relative overflow-hidden rounded-2xl bg-gray-50 h-52 mb-4">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <button
+                          onClick={(e) => toggleWishlist(product.id, e)}
+                          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all btn-press ${isWishlisted ? 'bg-red-50 text-red-500' : 'bg-white/80 text-gray-400 hover:text-red-500 shadow-sm'
+                            }`}
+                          title="Save to Wishlist"
+                        >
+                          ❤️
+                        </button>
+                        {product.discount > 0 && (
+                          <span className="absolute top-3 left-3 bg-[#C93232] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
+                            -{product.discount}%
                           </span>
                         )}
-                        <img
-                          src={product.image || 'https://via.placeholder.com/300?text=No+Image'}
-                          alt={product.name}
-                          className="w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out"
-                        />
                       </div>
 
-                      {/* THÔNG TIN SẢN PHẨM */}
-                      <div className="flex flex-col flex-1 px-2">
-                        <h3 className="font-bold text-gray-900 mb-1 leading-snug line-clamp-2 h-11 text-[15px] group-hover:text-red-500 transition-colors">
-                          {product.name}
-                        </h3>
-                        <p className="text-gray-400 text-xs mb-5 line-clamp-1">
-                          {product.description || "Limited edition premium gear"}
-                        </p>
+                      {/* Card Body */}
+                      <div>
+                        <div className="flex items-center justify-between text-xs mb-1">
+                          <span className="font-bold text-[#C93232] uppercase tracking-wider text-[10px]">
+                            {product.category?.categoryName || 'Tech'}
+                          </span>
+                          <span className="text-amber-400 font-bold">⭐ {product.rating || 4.8}</span>
+                        </div>
 
-                        <div className="flex justify-between items-end mt-auto">
+                        <Link to={`/products/${product.id}`} className="font-bold text-gray-900 text-sm hover:text-[#C93232] transition-colors line-clamp-2 h-10 block">
+                          {product.name}
+                        </Link>
+
+                        <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
                           <div>
-                            <span className="text-[11px] text-gray-400 block font-semibold uppercase tracking-wider mb-0.5">Starts from</span>
-                            <span className="text-xl font-black text-gray-900">${Number(product.price).toFixed(2)}</span>
+                            <span className="text-xl font-black text-gray-900">${product.price}</span>
                           </div>
-                          <div 
-                            onClick={(e) => {
-                              e.preventDefault(); 
-                              e.stopPropagation(); 
-                              console.log("Add to cart:", product.id);
-                            }}
-                            className="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-[14px] font-bold text-sm transition-all shadow-lg shadow-red-200 active:scale-95 z-30"
+
+                          <button
+                            onClick={(e) => handleAddToCart(product, e)}
+                            className="bg-[#F2E5D2] hover:bg-[#E8D9C3] text-gray-900 font-bold px-4 py-2 rounded-full text-xs transition-all btn-press flex items-center gap-1.5"
                           >
-                            Buy
-                          </div>
+                            <span>🛒 Add</span>
+                          </button>
                         </div>
                       </div>
-                    </Link>
-
-                    {/* NÚT TRÁI TIM */}
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        toggleFavorite(product.id);
-                      }}
-                      className="absolute top-8 right-8 z-30 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm transition-all active:scale-90 hover:bg-white text-gray-300 hover:text-red-500"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={`w-5 h-5 transition-colors ${favorites.includes(product.id) ? 'fill-red-500 text-red-500' : 'fill-none'}`}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                      </svg>
-                    </button>
-                  </div>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* === BỘ NÚT PHÂN TRANG === */}
+              {/* Pagination Controls */}
               {totalPages > 1 && (
-                <div className="flex justify-center items-center mt-12 gap-2">
-                  <button 
-                    onClick={() => currentPage > 1 && paginate(currentPage - 1)}
+                <div className="flex justify-center items-center gap-2 mt-12">
+                  <button
+                    onClick={() => paginate(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition"
+                    className="w-10 h-10 rounded-full border border-gray-200 bg-white font-bold text-xs flex items-center justify-center disabled:opacity-40 hover:bg-gray-50 transition btn-press"
                   >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+                    ←
                   </button>
 
-                  {[...Array(totalPages)].map((_, index) => {
-                    const pageNumber = index + 1;
-                    return (
-                      <button
-                        key={pageNumber}
-                        onClick={() => paginate(pageNumber)}
-                        className={`w-10 h-10 rounded-full font-bold text-sm transition-all duration-300 ${
-                          currentPage === pageNumber 
-                          ? 'bg-red-500 text-white shadow-lg shadow-red-200 scale-110' 
-                          : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-red-500'
+                  {Array.from({ length: totalPages }).map((_, idx) => (
+                    <button
+                      key={idx + 1}
+                      onClick={() => paginate(idx + 1)}
+                      className={`w-10 h-10 rounded-full font-bold text-xs transition btn-press ${currentPage === idx + 1
+                          ? 'bg-[#C93232] text-white shadow-md shadow-red-200/50'
+                          : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
                         }`}
-                      >
-                        {pageNumber}
-                      </button>
-                    );
-                  })}
+                    >
+                      {idx + 1}
+                    </button>
+                  ))}
 
-                  <button 
-                    onClick={() => currentPage < totalPages && paginate(currentPage + 1)}
+                  <button
+                    onClick={() => paginate(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition"
+                    className="w-10 h-10 rounded-full border border-gray-200 bg-white font-bold text-xs flex items-center justify-center disabled:opacity-40 hover:bg-gray-50 transition btn-press"
                   >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+                    →
                   </button>
                 </div>
               )}
             </>
           )}
+
         </main>
       </div>
     </div>
   );
 };
 
-export default ProductPage;
+export default ProductList;

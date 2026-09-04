@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import { 
     FiGrid, FiPackage, FiShoppingCart, FiPieChart, 
-    FiUsers, FiSettings, FiStar, FiLogOut } from 'react-icons/fi';
+    FiUsers, FiSettings, FiStar, FiLogOut, FiUser } from 'react-icons/fi';
 
 const mockOrderItems = [
   {

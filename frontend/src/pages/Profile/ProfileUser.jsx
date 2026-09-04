@@ -1,10 +1,10 @@
+// src/pages/Profile/ProfileUser.jsx
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { mockUser, mockAddresses } from '../../utils/mockData';
 import { FaWallet, FaTruck, FaBoxOpen, FaStar, FaUser, FaEdit, FaShoppingBag } from 'react-icons/fa';
 import Sidebar from '../../components/Sidebar';
 
-// Format birthday từ ISO string hoặc Date thành DD/MM/YYYY
 const formatBirthday = (birthdayValue) => {
   if (!birthdayValue) return "N/A";
   try {
@@ -14,31 +14,29 @@ const formatBirthday = (birthdayValue) => {
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
   } catch (error) {
-    error.message = `Invalid date format: ${birthdayValue}`;
-    console.error(error);
     return "N/A";
   }
 };
 
 const StatsCard = ({ icon: Icon, count, label }) => (
-  <div className="bg-white p-8 rounded-3xl shadow-sm text-center flex-1 space-y-4">
-    <div className="w-16 h-16 mx-auto rounded-full bg-[#FDF3E9] flex items-center justify-center text-[#EA4B46]">
-      <Icon size={24} />
+  <div className="bg-[#F4EFE6] p-6 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] shadow-sm text-center flex-1 space-y-3 border border-[#E5DEC9] hover-lift">
+    <div className="w-14 h-14 mx-auto rounded-2xl bg-[#1B4D3E]/10 flex items-center justify-center text-[#1B4D3E]">
+      <Icon size={22} />
     </div>
-    <h3 className="text-5xl font-extrabold text-gray-900">{count}</h3>
-    <p className="text-xs text-gray-400 font-bold uppercase tracking-wide">{label}</p>
+    <h3 className="text-4xl sm:text-5xl font-black text-[#1C2A23]">{count}</h3>
+    <p className="text-[10px] text-[#2E6F40] font-extrabold uppercase tracking-widest">{label}</p>
   </div>
 );
 
 const StatsCards = () => {
   const stats = [
-    { icon: FaWallet, count: 2, label: 'TO PAY' },
-    { icon: FaTruck, count: 0, label: 'TO SHIP' },
-    { icon: FaBoxOpen, count: 1, label: 'TO RECEIVE' },
-    { icon: FaStar, count: 5, label: 'TO RATE' },
+    { icon: FaWallet, count: 2, label: 'CHỜ THANH TOÁN' },
+    { icon: FaTruck, count: 1, label: 'CHỜ GIAO HÀNG' },
+    { icon: FaBoxOpen, count: 3, label: 'ĐANG VẬN CHUYỂN' },
+    { icon: FaStar, count: 5, label: 'CHỜ ĐÁNH GIÁ' },
   ];
   return (
-    <div className="flex gap-6">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
       {stats.map((stat, index) => (
         <StatsCard key={index} {...stat} />
       ))}
@@ -46,104 +44,116 @@ const StatsCards = () => {
   );
 };
 
-const PersonalInfoItem = ({ label, value, verified, strong }) => (
-  <div className="space-y-2">
-    <p className="text-xs text-gray-400 font-bold uppercase tracking-wide">{label}</p>
-    <p className={`text-sm text-gray-900 font-medium ${verified ? 'flex items-center gap-1.5' : ''}`}>
-      {verified && <span className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-green-500">✔</span>}
+const PersonalInfoItem = ({ label, value, verified }) => (
+  <div className="space-y-1.5">
+    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{label}</p>
+    <p className="text-sm text-[#1C2A23] font-bold flex items-center gap-1.5">
+      {verified && <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">✓</span>}
       {value}
-      {verified && strong && <span className="text-green-500">(Verified, Strong)</span>}
     </p>
   </div>
 );
 
 const PersonalInfoCard = ({ user, defaultAddress }) => (
-  <div className="bg-white p-8 rounded-3xl shadow-sm space-y-8">
-    <div className="flex items-center justify-between">
-      <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-        <FaUser size={18} className="text-[#EA4B46]" /> Personal Information
-      </h3>
-      <button className="bg-[#FDF3E9] text-[#EA4B46] p-3 rounded-xl flex items-center gap-2 text-sm font-bold">
-        <a href={`/profile/edit/${user?.id || user?.userId || 'default'}`}>
-          <FaEdit size={18} /> Edit Profile
-        </a>
-      </button>
+  <div className="bg-white p-6 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] shadow-sm space-y-6 border border-[#E5DEC9] hover-lift">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5DEC9]/60 pb-5">
+      <div>
+        <p className="text-[10px] font-extrabold text-[#1B4D3E] tracking-widest uppercase mb-0.5">Tài Khoản Tre Việt 🎋</p>
+        <h3 className="text-xl sm:text-2xl font-black text-[#1C2A23] flex items-center gap-2">
+          <FaUser size={18} className="text-[#1B4D3E]" /> Thông Tin Cá Nhân
+        </h3>
+      </div>
+      <Link
+        to={`/profile/edit/${user?.id || user?.userId || 'default'}`}
+        className="inline-flex items-center gap-2 bg-[#1B4D3E] hover:bg-[#2E6F40] text-white font-bold text-sm px-5 py-2.5 rounded-full transition btn-press self-start sm:self-auto shadow-sm"
+      >
+        <FaEdit size={14} /> Chỉnh Sửa Hồ Sơ
+      </Link>
     </div>
-    <div className="grid grid-cols-2 gap-x-12 gap-y-8">
-      <PersonalInfoItem label="FULL NAME" value={user?.fullname || user?.name || "N/A"} />
-      <PersonalInfoItem label="EMAIL ADDRESS" value={user?.email || "N/A"} />
-      <PersonalInfoItem label="PHONE NUMBER" value={user?.phone || "N/A"} />
-      <PersonalInfoItem label="BIRTHDAY" value={formatBirthday(user?.birthday) || "N/A"} />
-      <PersonalInfoItem label="GENDER" value={user?.gender || "N/A"} />
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <PersonalInfoItem label="HỌ VÀ TÊN" value={user?.fullname || user?.name || "Nguyễn Văn An"} />
+      <PersonalInfoItem label="ĐỊA CHỈ EMAIL" value={user?.email || "an.nguyen@treviet.vn"} verified />
+      <PersonalInfoItem label="SỐ ĐIỆN THOẠI" value={user?.phone || "0988 123 456"} />
+      <PersonalInfoItem label="NGÀY SINH" value={formatBirthday(user?.birthday) || "15/08/1995"} />
+      <PersonalInfoItem label="GIỚI TÍNH" value={user?.gender === 'MALE' ? 'Nam' : 'Nữ'} />
       <PersonalInfoItem
-        label="ADDRESS"
-        value={defaultAddress ? `${defaultAddress.street}, ${defaultAddress.district}, ${defaultAddress.city}` : "N/A"}
+        label="ĐỊA CHỈ MẶC ĐỊNH"
+        value={defaultAddress ? `${defaultAddress.street}, ${defaultAddress.city}` : "Số 15 Làng Nghề Phú Vinh, Chương Mỹ, Hà Nội"}
       />
     </div>
   </div>
 );
 
 const OrderItem = ({ img, product, date, price, status, id, action }) => (
-  <div className="flex items-center justify-between border-t border-gray-100 pt-6">
+  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-[#E5DEC9]/60 pt-5 gap-4">
     <div className="flex items-center gap-4">
-      <div className="w-16 h-16 rounded-2xl bg-gray-100 p-2 overflow-hidden flex items-center justify-center">
+      <div className="w-14 h-14 rounded-2xl bg-[#F4EFE6] p-1.5 overflow-hidden flex items-center justify-center shrink-0 border border-[#E5DEC9]">
         <img
           src={img}
           alt={product}
-          className="max-w-full max-h-full object-contain"
+          className="w-full h-full object-cover rounded-xl"
         />
       </div>
       <div>
-        <h4 className="text-sm font-bold text-gray-900">{product}</h4>
-        <p className="text-xs text-gray-500">
-          Order ID: {id} • {date} • ${price.toFixed(2)}
+        <h4 className="text-sm font-bold text-[#1C2A23]">{product}</h4>
+        <p className="text-xs text-gray-500 mt-0.5">
+          Mã ĐH: <span className="font-semibold text-gray-700">{id}</span> • {date} • <span className="font-bold text-[#C85A32]">{price.toLocaleString('vi-VN')}đ</span>
         </p>
         <span
-          className={`inline-block mt-1 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wide ${status === 'DELIVERED'
-            ? 'bg-green-100 text-green-600'
-            : 'bg-orange-100 text-orange-600'
-            }`}
-        ></span>
+          className={`inline-block mt-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+            status === 'ĐÃ GIAO' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+          }`}
+        >
+          {status}
+        </span>
       </div>
     </div>
-    <a href="#" className="text-xs text-[#EA4B46] font-bold hover:underline">
+    <Link
+      to="/my-order/user"
+      className="bg-[#1B4D3E]/10 hover:bg-[#1B4D3E]/20 text-[#1B4D3E] font-bold text-xs px-4 py-2 rounded-full transition btn-press self-end sm:self-auto"
+    >
       {action}
-    </a>
+    </Link>
   </div>
 );
 
 const RecentOrdersCard = () => {
   const orders = [
     {
-      img: 'https://via.placeholder.com/60',
-      product: 'Nike Air Zoom Pegasus 38',
-      date: 'Oct 12, 2023',
-      price: 120.00,
-      status: 'DELIVERED',
-      id: '#QS-98210',
-      action: 'Rate Product',
+      img: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=200&q=80',
+      product: 'Đèn Mây Tre Đan Phú Vinh (Dáng Chuông)',
+      date: '12/10/2023',
+      price: 450000,
+      status: 'ĐÃ GIAO',
+      id: '#TV-98210',
+      action: 'Đánh giá sản phẩm',
     },
     {
-      img: 'https://via.placeholder.com/60',
-      product: 'Sony WH-1000XM4 Headphones',
-      date: 'Sep 28, 2023',
-      price: 349.00,
-      status: 'IN TRANSIT',
-      id: '#QS-97554',
-      action: 'Track Order',
+      img: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=200&q=80',
+      product: 'Bộ Ấm Chén Gốm Sứ Bát Tràng Men Hỏa Biến',
+      date: '28/09/2023',
+      price: 850000,
+      status: 'ĐANG GIAO',
+      id: '#TV-97554',
+      action: 'Theo dõi đơn hàng',
     },
   ];
   return (
-    <div className="bg-white p-8 rounded-3xl shadow-sm space-y-8">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-          <FaShoppingBag size={18} className="text-[#EA4B46]" /> Recent Orders
-        </h3>
-        <a href="#" className="text-sm text-[#EA4B46] font-bold hover:underline">
-          View All
-        </a>
+    <div className="bg-white p-6 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] shadow-sm space-y-6 border border-[#E5DEC9] hover-lift">
+      <div className="flex items-center justify-between border-b border-[#E5DEC9]/60 pb-5">
+        <div>
+          <p className="text-[10px] font-extrabold text-[#1B4D3E] tracking-widest uppercase mb-0.5">Lịch Sử Mua Hàng 🎋</p>
+          <h3 className="text-xl sm:text-2xl font-black text-[#1C2A23] flex items-center gap-2">
+            <FaShoppingBag size={18} className="text-[#1B4D3E]" /> Đơn Hàng Gần Đây
+          </h3>
+        </div>
+        <Link to="/my-order/user" className="text-xs font-bold text-[#1B4D3E] hover:underline">
+          Xem Tất Cả →
+        </Link>
       </div>
-      <div className="space-y-6">
+
+      <div className="space-y-4">
         {orders.map((order, index) => (
           <OrderItem key={index} {...order} />
         ))}
@@ -153,7 +163,7 @@ const RecentOrdersCard = () => {
 };
 
 const UserProfileDashboardPage = () => {
-  const { userId } = useParams(); // Lấy userId từ URL params (/profile/:userId)
+  const { userId } = useParams();
   const [user, setUser] = useState(null);
   const [address, setAddress] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -164,36 +174,39 @@ const UserProfileDashboardPage = () => {
       setUser(mockUser);
       setAddress(mockAddresses.find(a => a.isDefault) || mockAddresses[0]);
       setLoading(false);
-    }, 300);
+    }, 200);
   }, [userId]);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FDF3E9] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#EA4B46]"></div>
-          <p className="text-gray-600 font-semibold">Loading user data...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-[#FDF3E9] flex items-center justify-center">
-        <p className="text-gray-600 font-semibold">User not found</p>
+      <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#1B4D3E]"></div>
       </div>
     );
   }
 
   return (
-    <div className="bg-[#FDF3E9] min-h-screen p-8 space-y-8 font-sans">
-      <div className="flex gap-8 items-start">
+    <div className="min-h-screen bg-[#FDFBF7] font-sans text-[#1C2A23] selection:bg-emerald-200 p-4 sm:p-8 fade-in-up">
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-8 items-start">
+        
+        {/* Sidebar */}
         <Sidebar user={user} fullname={user?.fullname} />
-        <main className="flex-1 space-y-8">
+
+        {/* Main Content */}
+        <main className="flex-1 w-full space-y-8">
+          
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-extrabold text-[#1B4D3E] tracking-widest uppercase mb-1">Tổng Quan Tài Khoản 🎋</p>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#1C2A23] tracking-tight">Hồ Sơ Của Tôi</h1>
+            </div>
+          </div>
+
           <StatsCards />
           <PersonalInfoCard user={user} defaultAddress={address} />
           <RecentOrdersCard />
+
         </main>
       </div>
     </div>
